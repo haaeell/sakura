@@ -1,0 +1,109 @@
+h2 + small {
+    margin-top: 6px;
+}
+.filters form {
+    align-items: end;
+    flex-wrap: wrap;
+}
+.filters label {
+    flex: 1;
+    margin: 0;
+    min-width: 136px;
+}
+.filters .icon {
+    height: 44px;
+}
+.analytics {
+    align-items: start;
+}
+.bars {
+    display: flex;
+    width: clamp(50px, 8vw, 170px);
+    border-radius: 8px;
+    height: 8px;
+    background: var(--bg);
+    overflow: hidden;
+}
+.bars div {
+    background: var(--primary);
+}
+.bars div + div {
+    background: var(--purple);
+}
+tfoot {
+    font-weight: 700;
+    background: var(--bg);
+}
+tr td:first-child {
+    white-space: nowrap;
+}
+.metric:hover {
+    transform: none;
+}
+@media (max-width: 1230px) {
+    .bars {
+        display: none;
+    }
+}
+@media (max-width: 650px) {
+    .tools {
+        margin-top: 8px;
+    }
+    td,
+    th {
+        font-size: 11px;
+        padding: 10px 4px;
+    }
+    .filters label {
+        min-width: 42%;
+        max-width: 100%;
+    }
+    .filters button {
+        flex: 1;
+    }
+    .filters {
+        padding: 15px;
+    }
+    .analytics section {
+        padding: 13px;
+    }
+    .metrics .metric small {
+        display: block;
+    }
+}
+@media print {
+    .tools,
+    .filters,
+    .tile,
+    .bars,
+    .legend {
+        display: none;
+    }
+    .scroll {
+        max-height: none;
+        overflow: visible;
+    }
+    .analytics {
+        display: block;
+    }
+    .metrics {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    .metric {
+        padding: 8px;
+        box-shadow: none;
+    }
+    .metric strong {
+        font-size: 19px;
+    }
+    .division {
+        margin-top: 10px;
+    }
+    tr,
+    .analytics section:last-child {
+        break-inside: avoid;
+    }
+    th {
+        position: static;
+    }
+}

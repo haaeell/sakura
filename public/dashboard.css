@@ -1,0 +1,412 @@
+.overview {
+    margin-bottom: 20px;
+}
+.overview h2 {
+    font-size: 20px;
+}
+.overview .line {
+    font-size: 13px;
+    color: var(--secondary);
+    gap: 9px;
+}
+.overview select {
+    height: 38px;
+    margin-left: 8px;
+    font-weight: 600;
+}
+.metrics,
+.analytics {
+    display: grid;
+    gap: 20px;
+    margin-bottom: 20px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.metric {
+    position: relative;
+    overflow: hidden;
+    margin: 0;
+    color: var(--body);
+    transition: 0.22s;
+    padding: 20px;
+    font-size: 13px;
+}
+.metric:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px #21266a0c;
+}
+.metric .line {
+    gap: 10px;
+}
+.metric .line > svg {
+    margin-left: auto;
+    color: var(--muted);
+    width: 17px;
+}
+.metric strong {
+    display: inline-block;
+    margin: 11px 5px 0 0;
+    font-size: 32px;
+    line-height: 1.2;
+}
+.metric small {
+    display: inline;
+}
+.wave {
+    position: absolute;
+    width: 50%;
+    height: auto;
+    bottom: 0;
+    right: -1px;
+    color: var(--tone);
+    stroke-width: 1;
+}
+.blue {
+    --tone: var(--primary);
+}
+.purple {
+    --tone: var(--purple);
+}
+.green {
+    --tone: var(--green);
+}
+.orange {
+    --tone: var(--orange);
+}
+.tile {
+    color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 10%, var(--surface));
+    border-radius: 13px;
+    width: 41px;
+    height: 41px;
+}
+.tile svg {
+    width: 21px;
+    height: 21px;
+}
+.analytics {
+    grid-template-columns: minmax(0, 2.1fr) minmax(300px, 1fr);
+}
+.analytics section {
+    margin: 0;
+}
+.analytics .row {
+    margin-bottom: 12px;
+}
+.ranges {
+    display: flex;
+    padding: 4px;
+    border-radius: 10px;
+    background: var(--bg);
+}
+.ranges button {
+    font-size: 11.5px;
+    background: none;
+    min-height: 29px;
+    color: var(--secondary);
+    padding: 0 10px;
+    border-radius: 7px;
+}
+.ranges button:hover,
+.ranges .selected {
+    background: var(--surface);
+    box-shadow: 0 1px 6px #1b285513;
+    color: var(--primary);
+}
+.legend {
+    font-size: 12px;
+    gap: 18px;
+}
+.legend span:before {
+    content: "";
+    display: inline-block;
+    background: var(--primary);
+    border-radius: 100%;
+    width: 9px;
+    height: 9px;
+    margin-right: 7px;
+}
+.legend span + span:before {
+    background: var(--purple);
+}
+#chart {
+    height: 218px;
+    position: relative;
+}
+#chart.empty-chart:after {
+    content: "Belum ada kunjungan pada periode ini";
+    position: absolute;
+    top: 43%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface);
+    color: var(--secondary);
+    font-size: 12px;
+    padding: 6px;
+    text-align: center;
+    pointer-events: none;
+}
+.division {
+    margin-top: 23px;
+    color: var(--heading);
+    font-size: 13px;
+}
+.division:hover {
+    color: var(--primary);
+}
+.division > div {
+    flex: 1;
+}
+.division .line {
+    gap: 8px;
+}
+.division strong {
+    margin-left: auto;
+    font-size: 12px;
+}
+.division .tile {
+    width: 38px;
+    height: 38px;
+}
+.track {
+    height: 6px;
+    background: var(--border);
+    border-radius: 6px;
+    margin-top: 9px;
+    min-width: 42px;
+}
+.track div {
+    width: var(--pct);
+    height: 100%;
+    background: var(--tone, var(--primary));
+    border-radius: 6px;
+    animation: progress 0.65s;
+}
+@keyframes progress {
+    from {
+        width: 0;
+    }
+}
+#patients h2 small {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0;
+    background: var(--soft);
+    color: var(--primary);
+    border-radius: 20px;
+    padding: 5px 10px;
+    vertical-align: middle;
+    margin-left: 6px;
+}
+#filters input,
+#filters button {
+    height: 38px;
+    min-height: 38px;
+}
+#filters input {
+    background: var(--surface);
+}
+#options:not([hidden]) {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 14px 0;
+    animation: enter 0.25s;
+}
+#options label {
+    flex: 1;
+    min-width: 120px;
+}
+td .avatar {
+    width: 30px;
+    height: 30px;
+}
+td .line {
+    gap: 7px;
+}
+td small {
+    font-size: 11px;
+}
+th:first-child {
+    border-radius: 10px 0 0 10px;
+}
+th:last-child {
+    border-radius: 0 10px 10px 0;
+}
+td.empty {
+    text-align: center;
+    padding: 32px;
+    color: var(--secondary);
+    font-size: 13px;
+}
+.empty svg {
+    display: block;
+    margin: 0 auto 8px;
+    width: 28px;
+    height: 28px;
+    color: var(--muted);
+}
+.pages {
+    margin: 15px 0 0;
+}
+.pages a {
+    border: 1px solid var(--border);
+}
+[aria-disabled] {
+    opacity: 0.45;
+    cursor: default;
+}
+.fetching .scroll {
+    background: linear-gradient(100deg, var(--bg), var(--border), var(--bg));
+    background-size: 200%;
+    animation: load 1s infinite;
+}
+.fetching table {
+    opacity: 0.2;
+}
+@keyframes load {
+    to {
+        background-position: 200%;
+    }
+}
+@media (max-width: 1290px) {
+    .metric {
+        padding: 16px;
+        font-size: 12px;
+    }
+    .metric .line > svg {
+        display: none;
+    }
+    .analytics section,
+    #patients {
+        padding: 18px;
+    }
+    .metrics,
+    .analytics {
+        gap: 14px;
+    }
+    th,
+    td {
+        padding: 12px 5px;
+    }
+}
+@media (max-width: 950px) {
+    .metrics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .analytics {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 650px) {
+    .overview .line {
+        width: 100%;
+        font-size: 11px;
+        gap: 5px;
+    }
+    .overview form {
+        margin-left: auto;
+    }
+    .overview select {
+        margin: 0;
+        font-size: 12px;
+    }
+    .metrics,
+    .analytics {
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+    .metric {
+        padding: 13px;
+    }
+    .metric .line {
+        gap: 7px;
+        font-size: 11px;
+        line-height: 1.35;
+    }
+    .metric .tile {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+    }
+    .tile svg {
+        width: 18px;
+    }
+    .metric small {
+        font-size: 10px;
+    }
+    .metric strong {
+        font-size: 26px;
+    }
+    .wave {
+        width: 39%;
+    }
+    .ranges {
+        width: 100%;
+    }
+    .ranges button {
+        flex: 1;
+        padding: 0 3px;
+        font-size: 11px;
+    }
+    #filters {
+        width: 100%;
+        gap: 7px;
+    }
+    .search {
+        min-width: 0;
+        flex: 1;
+    }
+    #filters input {
+        font-size: 11px;
+    }
+    #patients thead {
+        display: none;
+    }
+    #patients tr:not(:has(.empty)) {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+        border-bottom: 1px solid var(--border);
+        padding: 13px 0;
+    }
+    #patients td {
+        border: 0;
+        padding: 0;
+    }
+    #patients td:first-child {
+        grid-column: 1/-1;
+    }
+    #patients td[data-label]:before {
+        content: attr(data-label);
+        display: block;
+        color: var(--secondary);
+        font-size: 11px;
+        margin-bottom: 4px;
+    }
+    #patients td:last-child {
+        text-align: right;
+    }
+    #patients td.empty {
+        padding: 28px 0;
+        text-align: center;
+    }
+}
+.detail {
+    background: var(--soft);
+    color: var(--primary);
+    height: 32px;
+    width: 32px;
+}
+@media (max-width: 650px) {
+    #patients td:has(.detail) {
+        grid-column: 1/-1;
+    }
+    #patients .detail {
+        width: 100%;
+    }
+    .detail:before {
+        content: "Detail kunjungan";
+    }
+}

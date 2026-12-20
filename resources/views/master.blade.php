@@ -1,0 +1,40 @@
+@extends('layout')
+@section('title','Data master')
+@push('head')
+<script defer src="/lab.js"></script>
+@endpush
+@section('content')
+@php
+$kinds=\App\Http\Controllers\Clinic::KINDS;
+$kind=array_key_exists(request('kind','test'),$kinds)?request('kind','test'):'test';
+$rows=$cat->where('kind',$kind);
+$edit=$rows->get(request()->integer('edit'));
+$d=$edit->data??[];
+@endphp
+@unless(request("users") && auth()->user()->role==="superadmin")
+<div class="tabs">@foreach($kinds as $k=>$label)<a href="?kind={{$k}}" class="{{$k===$kind?'btn':'soft'}}">{{$label}}</a>@endforeach</div>
+<section><h2>{{$edit?'Edit':'Tambah'}} · {{$kinds[$kind]}}</h2>
+<form method="post" id="master-form">@csrf<input type="hidden" name="kind" value="{{$kind}}"><input type="hidden" name="id" value="{{$edit?->id}}">
+<div class="grid"><label>Nama<input name="name" value="{{old('name',$edit?->name)}}" required></label>
+@if(in_array($kind,['test','package']))<label>Harga (Rp)<input type="number" name="price" value="{{old('price',$d['price']??0)}}" min="0" required></label>@endif
+@if($kind==='test')
+<label>Kategori<input required name="category" value="{{old('category',$d['category']??'')}}" list="categories"></label><datalist id="categories">@foreach($rows->pluck('data.category')->unique() as $c)<option value="{{$c}}">@endforeach</datalist>
+<label>Tipe hasil<select name="mode">@foreach(['teks'=>'Teks','angka'=>'Angka','foto'=>'Foto radiologi'] as $k=>$s)<option value="{{$k}}" @selected(old('mode',$d['mode']??'')===$k)>{{$s}}</option>@endforeach</select></label>
+<label>Satuan<input name="unit" value="{{old('unit',$d['unit']??'')}}"></label>
+@include('reference-editor')
+@endif</div>
+@if($kind==='package')@include('picker',['selected'=>$d['items']??[]])<label><input type="checkbox" name="nurse" @checked($d['nurse']??false)> Pemeriksaan perawat dan catatan dokter</label>@endif
+<div class="line"><button>Simpan</button> @if($edit)<a href="?kind={{$kind}}">Kembali ke daftar</a>@endif</div></form></section>
+@if($kind==='test' && $edit && $d['mode']!=='foto')
+@include('reference-approval')
+@endif
+<section><div class="row"><h2>{{$rows->count()}} data · {{$kinds[$kind]}}</h2>
+@if($kind==='test')<input id="test-search" type="search" placeholder="Cari pemeriksaan..." aria-label="Cari pemeriksaan">@endif</div>
+<table id="catalog">
+@if($kind==='test')<thead><tr><th>Pemeriksaan</th><th>Kategori</th><th>Harga</th><th>Rujukan</th><th>Aksi</th></tr></thead>@endif
+@foreach($rows as $row)<tr><td>{{$row->name}}</td><td>{{$row->data['category']??''}} @if(isset($row->data['items'])){{count($row->data['items'])}} parameter @endif</td><td>{{isset($row->data['price'])?'Rp '.number_format($row->data['price'],0,',','.'):''}}</td>@if($kind==='test')<td>@if($row->data['mode']!=='foto')<span class="badge {{($row->data['verified']??false)?'Selesai':'Draft'}}">{{($row->data['verified']??false)?'Terverifikasi':'Belum diverifikasi'}}</span>@else — @endif</td>@endif<td><a href="?kind={{$kind}}&edit={{$row->id}}">Edit</a></td></tr>@endforeach</table></section>
+@endunless
+@if(auth()->user()->role==='superadmin')
+<section><h2>Tambah pengguna</h2><form method="post" action="/users">@csrf<div class="grid"><label>Nama<input name="name" required></label><label>Email<input name="email" type="email" required></label><label>Kata sandi<input name="password" type="password" required minlength="12" placeholder="Minimal 12 karakter"></label><label>Peran<select name="role">@foreach(\App\Http\Controllers\Clinic::ROLES as $k=>$s)<option value="{{$k}}">{{$s}}</option>@endforeach</select></label></div><button>Buat akun</button></form></section>
+@endif
+@endsection

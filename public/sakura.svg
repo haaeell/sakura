@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="25 12 416 366">
+<defs><g id="half"><path fill="#2115e8" d="M233 17C120 17 31 107 31 220Q31 371 159 372Q205 372 230 344Q168 287 111 300Q59 314 46 272C11 145 109 26 233 26Z"/><path fill="#e50914" d="M103 233Q192 262 226 334Q169 291 124 293Q107 273 103 233M174 199Q220 246 233 299V335Q208 280 165 253Q164 225 174 199"/></g></defs>
+<use href="#half"/><use href="#half" transform="translate(466 0) scale(-1 1)"/><path fill="#2115e8" d="M215 55h36v37h36v36h-36v36h-36v-36h-36V92h36Z"/><path fill="#e50914" d="M233 187Q200 225 233 274Q266 225 233 187M231 297h4l-2 38Z"/></svg>

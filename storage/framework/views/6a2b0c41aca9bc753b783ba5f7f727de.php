@@ -1,0 +1,2 @@
+<?php if($status): ?><span class="badge <?php echo e($status); ?>" title="<?php echo e($status==='Belum'?'Belum dikerjakan':$status); ?>"><?php echo e($status); ?></span><?php else: ?> — <?php endif; ?>
+<?php /**PATH /Users/user/Downloads/sakura/resources/views/components/badge.blade.php ENDPATH**/ ?>

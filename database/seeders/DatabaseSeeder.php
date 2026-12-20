@@ -1,0 +1,35 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Http\Controllers\Clinic;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        if (! app()->environment('local', 'testing')) {
+            throw new \RuntimeException('Seeder hanya untuk demo lokal.');
+        }
+        $password = env('DEMO_PASSWORD', 'password');
+        if ($password !== 'password' && strlen($password) < 12) {
+            throw new \RuntimeException('Gunakan kata sandi demo bawaan atau isi DEMO_PASSWORD minimal 12 karakter.');
+        }
+        foreach (Clinic::ROLES as $role => $name) {
+            DB::table('users')->insertOrIgnore(['name' => $name, 'role' => $role, 'email' => $role.'@sakura.test', 'password' => Hash::make($password)]);
+        }
+        $add = function ($kind, $name, $data = []) {
+            DB::table('catalog')->insertOrIgnore(compact('name', 'kind') + ['data' => json_encode($data)]);
+        };
+        foreach (json_decode(file_get_contents(__DIR__.'/tests.json'), true) as [$n,$d]) {
+            $add('test', $n, $d);
+        }
+        $add('inst', 'LPK Sakura Demo');
+        $add('doctor', 'dr. Nara (Demo)');
+        $add('rad', 'dr. Dini (Demo)');
+        $add('package', 'MCU Dasar (Demo)', ['items' => DB::table('catalog')->whereIn('name', ['Hemoglobin', 'HIV', 'HCV', 'Syphillis', 'Golongan Darah + Rhesus', 'Rontgen Thorax'])->pluck('id'), 'price' => 450000, 'nurse' => true]);
+    }
+}

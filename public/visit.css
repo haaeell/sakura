@@ -1,0 +1,465 @@
+.visit-tools a,
+.demographics,
+.metadata small,
+.exam-heading,
+.patient-head,
+#division-tabs,
+#provisional aside {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+.visit-tools a {
+    font-size: 13px;
+}
+.visit-tools .outline {
+    width: auto;
+    font-weight: 600;
+}
+.history {
+    z-index: 5;
+}
+.history .popup {
+    max-height: 55vh;
+    overflow: auto;
+}
+.history .popup a {
+    display: block;
+    border-top: 1px solid var(--border);
+    margin-top: 12px;
+    padding-top: 12px;
+}
+.patient-head {
+    position: sticky;
+    top: var(--bar);
+    z-index: 3;
+    margin: 0;
+    border-radius: 18px 18px 0 0;
+    gap: 16px;
+    padding: 20px 24px;
+}
+.patient-head .avatar {
+    width: 54px;
+    height: 54px;
+    font-size: 19px;
+}
+.patient-head h2 {
+    font-size: 23px;
+    overflow-wrap: anywhere;
+}
+.person {
+    min-width: 0;
+}
+.person .line {
+    gap: 9px;
+}
+.kind {
+    font-size: 11px;
+    color: var(--primary);
+    background: var(--soft);
+    padding: 4px 10px;
+    border-radius: 8px;
+}
+.demographics {
+    font-size: 13px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+    gap: 5px 12px;
+}
+.demographics b {
+    color: var(--primary);
+}
+.demographics div {
+    border-left: 1px solid var(--border);
+    padding-left: 12px;
+}
+.completion {
+    margin-left: auto;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+.meter {
+    background: var(--border);
+    margin-top: 8px;
+    border-radius: 9px;
+    height: 7px;
+}
+.meter div {
+    background: var(--primary);
+    height: 100%;
+    border-radius: inherit;
+}
+.metadata {
+    margin-top: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 24px;
+    border-top: 0;
+    border-radius: 0 0 18px 18px;
+    padding: 18px 24px;
+}
+.metadata > div {
+    flex: auto;
+    overflow-wrap: anywhere;
+}
+.metadata small {
+    gap: 6px;
+    margin-bottom: 5px;
+}
+.metadata svg {
+    width: 15px;
+    height: 15px;
+}
+.metadata strong {
+    font-size: 13px;
+    font-weight: 600;
+}
+#division-tabs {
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 0 0 16px;
+}
+#division-tabs button {
+    min-height: 40px;
+    background: none;
+    color: var(--body);
+    padding: 0 14px;
+}
+#division-tabs button:hover {
+    background: var(--surface);
+}
+#division-tabs button[aria-pressed="true"] {
+    background: var(--brand);
+    color: white;
+}
+.state {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--tone, var(--muted));
+    box-shadow: 0 0 0 1px var(--surface);
+}
+.state.Selesai {
+    --tone: var(--green);
+}
+#provisional aside {
+    margin: 0 0 15px;
+}
+.exam-heading {
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+}
+.exam-heading > b {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    color: var(--accent, var(--primary));
+    background: color-mix(in srgb, currentColor 10%, var(--surface));
+}
+.lab {
+    --accent: var(--purple);
+}
+.radiologi {
+    --accent: var(--orange);
+}
+.farmasi {
+    --accent: var(--green);
+}
+.exam-heading small {
+    margin-top: 3px;
+}
+.exam-heading .badge {
+    margin-left: auto;
+}
+.exam h3 {
+    font-size: 15px;
+    color: var(--heading);
+    margin: 24px 0 12px;
+    letter-spacing: -0.02em;
+}
+.exam h3:first-of-type {
+    margin-top: 0;
+}
+.exam .grid {
+    margin: 12px 0 18px;
+}
+.readings {
+    gap: 12px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.readings label {
+    background: var(--bg);
+    border-radius: 11px;
+    padding: 12px 16px;
+}
+.readings label:not(.wide) {
+    grid-column: span 2;
+}
+.perawat .readings:is(.vitals, .conditions) label:not(.wide) {
+    grid-column: span 1;
+}
+.readings .field-label {
+    font-weight: 500;
+    color: var(--secondary);
+    font-size: 13px;
+}
+.answer {
+    font-weight: 650;
+    margin: 4px 0 0;
+    line-height: 1.55;
+}
+.answer em {
+    font-style: normal;
+}
+.readings .wide {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 12px;
+    border-radius: 0;
+    background: none;
+    border-bottom: 1px solid var(--border);
+    padding: 4px 0 12px;
+}
+.wide .answer {
+    margin: 0;
+    font-weight: 500;
+    font-size: 14px;
+}
+.conditions .positive .answer {
+    color: var(--primary);
+}
+.lab-table {
+    table-layout: fixed;
+    font-size: 13px;
+}
+.lab-table th,
+.lab-table td {
+    padding: 12px;
+    overflow-wrap: anywhere;
+}
+.lab-table th:first-child {
+    width: 31%;
+}
+.lab-table thead th:last-child {
+    width: 32%;
+}
+.lab-table tbody th {
+    position: static;
+    background: none;
+    color: var(--body);
+}
+.lab-table .reference {
+    margin: 0;
+}
+.lab-table .reference small {
+    font-size: 12px;
+}
+@media (max-width: 900px) {
+    .readings {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .patient-head {
+        flex-wrap: wrap;
+    }
+    .completion {
+        width: 100%;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+    .meter {
+        flex: 1;
+        margin: 0;
+    }
+    .metadata {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+}
+@media (max-width: 650px) {
+    .visit-tools {
+        gap: 12px;
+    }
+    .visit-tools .line {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .visit-tools button,
+    .visit-tools .outline {
+        padding: 0 11px;
+        font-size: 12px;
+        min-height: 38px;
+    }
+    .history .popup {
+        left: 0;
+        right: auto;
+    }
+    .patient-head {
+        padding: 14px;
+        gap: 10px;
+        max-height: 32vh;
+        overflow: auto;
+    }
+    .patient-head .avatar {
+        width: 38px;
+        height: 38px;
+        font-size: 14px;
+    }
+    .person {
+        flex: 1;
+    }
+    .person h2 {
+        font-size: 17px;
+    }
+    .demographics {
+        font-size: 11px;
+        gap: 3px 6px;
+    }
+    .demographics div {
+        padding-left: 6px;
+    }
+    .demographics div:last-child {
+        width: 100%;
+        border: none;
+        padding: 0;
+    }
+    .metadata {
+        padding: 14px;
+        gap: 14px 10px;
+        grid-template-columns: 1fr 1.25fr;
+    }
+    .metadata small {
+        font-size: 11px;
+    }
+    .metadata strong {
+        font-size: 12px;
+    }
+    .metadata svg {
+        display: none;
+    }
+    #division-tabs button {
+        padding: 0 9px;
+        font-size: 12px;
+        gap: 6px;
+        min-height: 36px;
+    }
+    #division-tabs svg {
+        width: 16px;
+    }
+    .exam-heading {
+        gap: 8px;
+    }
+    .exam-heading small {
+        font-size: 11px;
+    }
+    .exam-heading h2 {
+        font-size: 16px;
+    }
+    .exam-heading > b {
+        width: 34px;
+        height: 34px;
+    }
+    .readings {
+        gap: 8px;
+    }
+    .readings label {
+        padding: 10px;
+    }
+    .readings .wide {
+        display: block;
+    }
+    .wide .answer {
+        margin-top: 5px;
+    }
+    .readings .field-label {
+        font-size: 12px;
+    }
+    .exam {
+        padding: 14px;
+    }
+    .lab-table td,
+    .lab-table th {
+        font-size: 11px;
+        padding: 10px 4px;
+    }
+    .lab-table .reference small {
+        font-size: 11px;
+    }
+}
+@media print {
+    .visit-tools,
+    #division-tabs,
+    .meter,
+    .patient-head .avatar {
+        display: none !important;
+    }
+    .patient-head,
+    .metadata {
+        padding: 8px;
+        position: static;
+        max-height: none;
+        overflow: visible;
+    }
+    .metadata {
+        display: flex;
+        gap: 10px;
+    }
+    .metadata svg {
+        display: none;
+    }
+    .exam[hidden] {
+        display: block !important;
+    }
+    .readings {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 5px;
+    }
+    .readings label,
+    .readings .wide,
+    .lab-table th,
+    .lab-table td {
+        padding: 4px;
+        font-size: 11px;
+    }
+    .readings .field-label,
+    .answer,
+    .wide .answer {
+        font-size: 11px;
+    }
+    .exam-heading,
+    .exam h3 {
+        break-after: avoid;
+        margin: 8px 0;
+        padding-bottom: 5px;
+    }
+    #results img {
+        max-height: 300px;
+        object-fit: contain;
+    }
+    tr {
+        break-inside: avoid;
+    }
+}
+@media screen and (min-width: 901px) and (min-height: 650px) {
+    #division-tabs {
+        position: sticky;
+        top: calc(var(--bar) + var(--patient-height, 96px));
+        z-index: 2;
+        background: var(--bg);
+        padding-block: 10px;
+        margin: -10px 0 6px;
+    }
+}
+#visit .exam {
+    scroll-margin-top: calc(var(--bar) + var(--patient-height, 120px) + 70px);
+}
+#visit .inputs :is(input, textarea, select) {
+    scroll-margin-block: calc(var(--bar) + var(--patient-height, 120px) + 15px)
+        90px;
+}
