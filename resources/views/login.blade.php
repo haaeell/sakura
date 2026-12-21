@@ -4,6 +4,14 @@
 @section('mainClass','login-shell')
 @section('hideAlerts','1')
 @push('head')
+<meta property="og:type" content="website">
+<meta property="og:title" content="Klinik Sakura Indramayu">
+<meta property="og:description" content="Portal klinik dan laboratorium Sakura di Indramayu.">
+<meta property="og:url" content="{{ url('/login') }}">
+<meta property="og:image" content="{{ asset('whatsapp-preview.png') }}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <link rel="stylesheet" href="/login.css">
 @endpush
 

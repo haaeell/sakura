@@ -18,6 +18,20 @@
     </div>
 </div>
 <?php endif; ?>
+<?php if($t->unit==='lab' && !empty($t->abnormal)): ?>
+<aside class="warn abnormal">
+    <i data-lucide="triangle-alert"></i>
+    <div>
+        <strong>Hasil di luar rujukan</strong>
+        <p>Informasikan ke dokter pemeriksa.</p>
+        <ul>
+        <?php $__currentLoopData = $t->abnormal; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $f): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+            <li><strong><?php echo e($f['name']); ?></strong>: <?php echo e($f['value']); ?> <?php echo e($f['unit']); ?> <span class="badge <?php echo e($f['flag']==='H'?'Revisi':'Draft'); ?>"><?php echo e($f['flag']); ?> · <?php echo e($f['label']); ?></span> <small>(rujukan <?php echo e($f['ref']); ?> <?php echo e($f['unit']); ?>)</small></li>
+        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+        </ul>
+    </div>
+</aside>
+<?php endif; ?>
 <?php
 $groups=$t->fields;
 if (!$editable && $t->unit==='perawat') {
