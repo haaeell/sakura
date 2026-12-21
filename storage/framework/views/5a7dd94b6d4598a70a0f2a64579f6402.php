@@ -19,7 +19,7 @@ $cards=[
 ];
 ?>
 <div id="dashboard">
-<?php if(request('view')!=='patients'): ?>
+<?php if(request('view')!=='patients' && auth()->user()->can('dashboard.statistics')): ?>
 <div class="row overview"><h2>Ringkasan <?php echo e($unit?$roles[$unit]:'Kunjungan'); ?></h2>
 <div class="line"><i data-lucide="calendar-days"></i><?php echo e(now()->locale('id')->translatedFormat('l, j F Y')); ?>
 
@@ -73,6 +73,7 @@ $pct=$total?round(100*$done/$total):0;
 </section></div>
 <?php endif; ?>
 <?php endif; ?>
+<?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('patients.view')): ?>
 <section id="patients">
 <div class="row"><h2><?php echo e($directory?'Kunjungan Terakhir':($pharmacy?'Pelayanan Obat':'Kunjungan Pasien')); ?> <small><?php echo e($visits->total()); ?> <?php echo e($directory?'pasien':'kunjungan'); ?></small></h2>
 <form id="filters" action="/#patients" class="line">
@@ -158,6 +159,9 @@ $pct=round(100*($unit?$v->filled/max(1,$v->required):$v->done/$v->total));
 <div class="row pages"><small>Halaman <?php echo e($visits->currentPage()); ?> dari <?php echo e($visits->lastPage()); ?></small>
 <div class="line"><?php $__currentLoopData = [$visits->previousPageUrl(),$visits->nextPageUrl()]; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $link): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><a class="icon" <?php if($link): ?> href="<?php echo e($link); ?>#patients" <?php else: ?> aria-disabled="true" <?php endif; ?> title="<?php echo e($loop->first?'Sebelumnya':'Berikutnya'); ?>"><i data-lucide="chevron-<?php echo e($loop->first?'left':'right'); ?>"></i></a><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></div></div>
 </section>
+<?php else: ?>
+<p>Gunakan menu di samping untuk membuka layanan Anda.</p>
+<?php endif; ?>
 </div>
 <?php $__env->stopSection(); ?>
 

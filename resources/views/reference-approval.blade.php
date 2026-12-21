@@ -16,7 +16,7 @@
 <p>Periksa nilai, satuan dan arah batas terhadap rujukan yang disetujui klinik. Hanya Super Admin yang dapat mencatat verifikasi.</p>
 @endif
 <small>Perubahan berlaku untuk pendaftaran baru. Rujukan kunjungan sebelumnya tetap mengikuti data saat pendaftaran.</small>
-@if(auth()->user()->role==='superadmin')
+@if(auth()->user()->can('examinations.verify'))
 <form method="post" action="/master/{{$edit->id}}/rujukan" id="verify-reference">
 @csrf
 <input type="hidden" name="revision" value="{{hash('sha256',json_encode([$edit->name,$d]))}}">

@@ -11,8 +11,12 @@ $rows=$cat->where('kind',$kind);
 $edit=$rows->get(request()->integer('edit'));
 $d=$edit->data??[];
 @endphp
-@unless(request("users") && auth()->user()->role==="superadmin")
+@php
+$module=\App\Support\Access::MASTERS[$kind];
+$kinds=array_filter($kinds,fn($key)=>auth()->user()->can(\App\Support\Access::MASTERS[$key].'.view'),ARRAY_FILTER_USE_KEY);
+@endphp
 <div class="tabs">@foreach($kinds as $k=>$label)<a href="?kind={{$k}}" class="{{$k===$kind?'btn':'soft'}}">{{$label}}</a>@endforeach</div>
+@can($module.($edit?'.update':'.create'))
 <section><h2>{{$edit?'Edit':'Tambah'}} · {{$kinds[$kind]}}</h2>
 <form method="post" id="master-form">@csrf<input type="hidden" name="kind" value="{{$kind}}"><input type="hidden" name="id" value="{{$edit?->id}}">
 <div class="grid"><label>Nama<input name="name" value="{{old('name',$edit?->name)}}" required></label>
@@ -25,6 +29,7 @@ $d=$edit->data??[];
 @endif</div>
 @if($kind==='package')@include('picker',['selected'=>$d['items']??[]])<label><input type="checkbox" name="nurse" @checked($d['nurse']??false)> Pemeriksaan perawat dan catatan dokter</label>@endif
 <div class="line"><button>Simpan</button> @if($edit)<a href="?kind={{$kind}}">Kembali ke daftar</a>@endif</div></form></section>
+@endcan
 @if($kind==='test' && $edit && $d['mode']!=='foto')
 @include('reference-approval')
 @endif
@@ -43,9 +48,5 @@ $female=\App\Support\LabReference::describe($row->data,'P')['label']??'—';
 <small>{{$l===$female?$l:"L $l · P $female"}} {{$row->data['unit']??''}}</small>
 @endif
 @if(isset($row->data['reference_source']))<small><a href="{{$row->data['reference_source']['url']}}" target="_blank" rel="noopener noreferrer">{{$row->data['reference_source']['title']}} ↗</a></small>@endif
-@else — @endif</td>@endif<td><a href="?kind={{$kind}}&edit={{$row->id}}">Edit</a></td></tr>@endforeach</table></section>
-@endunless
-@if(auth()->user()->role==='superadmin')
-<section><h2>Tambah pengguna</h2><form method="post" action="/users">@csrf<div class="grid"><label>Nama<input name="name" required></label><label>Email<input name="email" type="email" required></label><label>Kata sandi<input name="password" type="password" required minlength="12" placeholder="Minimal 12 karakter"></label><label>Peran<select name="role">@foreach(\App\Http\Controllers\Clinic::ROLES as $k=>$s)<option value="{{$k}}">{{$s}}</option>@endforeach</select></label></div><button>Buat akun</button></form></section>
-@endif
+@else — @endif</td>@endif<td>@canany([$module.'.update',$module.'.verify'])<a href="?kind={{$kind}}&edit={{$row->id}}">Edit</a>@endcanany</td></tr>@endforeach</table></section>
 @endsection

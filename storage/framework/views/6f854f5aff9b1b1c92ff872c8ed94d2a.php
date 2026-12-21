@@ -6,8 +6,8 @@
 <?php $__env->stopPush(); ?>
 <?php $__env->startSection('content'); ?>
 <?php
-$role=auth()->user()->role;
-$monitor=in_array($role,['admin','superadmin','dokter']);
+$viewer=auth()->user();
+$monitor=!$printing && !$tasks->contains(fn($task)=>\App\Support\Access::writable($task));
 $icons=['perawat'=>'heart-pulse','lab'=>'flask-conical','radiologi'=>'scan-line','farmasi'=>'pill'];
 $tasks=$tasks->sortBy(fn($task)=>array_search($task->unit,array_keys($icons)));
 $birth=\Carbon\Carbon::parse($p->birth)->locale('id');
@@ -18,12 +18,12 @@ $meta=[
     ['building-2','Instansi',$order['inst']],
     ['package','Paket',$order['package']],
     ['stethoscope','Dokter pengirim',$order['doctor']],
-    ['wallet','Biaya',in_array($role,['admin','superadmin'])?'Rp '.number_format($order['price'],0,',','.'):'']
+    ['wallet','Biaya',$viewer->can('registrations.view')?'Rp '.number_format($order['price'],0,',','.'):'']
 ];
 ?>
 <div id="visit" data-monitor="<?php echo e($monitor?1:0); ?>">
 <div class="row visit-tools">
-<a href="/"><i data-lucide="arrow-left"></i>Kembali ke kunjungan</a>
+<a href="<?php echo e(\App\Support\Access::landing($viewer)); ?>"><i data-lucide="arrow-left"></i>Kembali ke kunjungan</a>
 <div class="line">
 <?php if($history->count()): ?>
 <details class="history">
@@ -36,7 +36,7 @@ $meta=[
 </div>
 </details>
 <?php endif; ?>
-<?php if($monitor): ?><button onclick="window.print()" title="Cetak semua hasil"><i data-lucide="printer"></i>Cetak / PDF</button><?php endif; ?>
+<?php if($canPrint): ?><a class="btn" href="?print=1" target="_blank" title="Cetak hasil yang diizinkan"><i data-lucide="printer"></i>Cetak / PDF</a><?php endif; ?>
 </div>
 </div>
 <section class="patient-head">
@@ -82,7 +82,8 @@ $meta=[
 </div>
 <?php $__currentLoopData = $tasks; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $t): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
 <?php
-$own=$role===$t->unit;
+$module=\App\Support\Access::UNITS[$t->unit];
+$own=!$printing&&($t->status==='Selesai'?$viewer->can($module.'.revise'):\App\Support\Access::writable($t));
 $editable=$own&&$t->status!=='Selesai';
 ?>
 <section id="task<?php echo e($t->id); ?>" class="exam <?php echo e($t->unit); ?>" data-version="<?php echo e($t->version); ?>">
@@ -117,6 +118,7 @@ $editable=$own&&$t->status!=='Selesai';
 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
 </div>
 </div>
+<?php echo $__env->make('print-mode', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 <?php $__env->stopSection(); ?>
 
 <?php echo $__env->make('layout', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH /Users/user/Downloads/sakura/resources/views/visit.blade.php ENDPATH**/ ?>

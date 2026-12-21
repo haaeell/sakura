@@ -10,8 +10,12 @@ $rows=$cat->where('kind',$kind);
 $edit=$rows->get(request()->integer('edit'));
 $d=$edit->data??[];
 ?>
-<?php if (! (request("users") && auth()->user()->role==="superadmin")): ?>
+<?php
+$module=\App\Support\Access::MASTERS[$kind];
+$kinds=array_filter($kinds,fn($key)=>auth()->user()->can(\App\Support\Access::MASTERS[$key].'.view'),ARRAY_FILTER_USE_KEY);
+?>
 <div class="tabs"><?php $__currentLoopData = $kinds; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $k=>$label): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><a href="?kind=<?php echo e($k); ?>" class="<?php echo e($k===$kind?'btn':'soft'); ?>"><?php echo e($label); ?></a><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></div>
+<?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check($module.($edit?'.update':'.create'))): ?>
 <section><h2><?php echo e($edit?'Edit':'Tambah'); ?> · <?php echo e($kinds[$kind]); ?></h2>
 <form method="post" id="master-form"><?php echo csrf_field(); ?><input type="hidden" name="kind" value="<?php echo e($kind); ?>"><input type="hidden" name="id" value="<?php echo e($edit?->id); ?>">
 <div class="grid"><label>Nama<input name="name" value="<?php echo e(old('name',$edit?->name)); ?>" required></label>
@@ -24,6 +28,7 @@ $d=$edit->data??[];
 <?php endif; ?></div>
 <?php if($kind==='package'): ?><?php echo $__env->make('picker',['selected'=>$d['items']??[]], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><label><input type="checkbox" name="nurse" <?php if($d['nurse']??false): echo 'checked'; endif; ?>> Pemeriksaan perawat dan catatan dokter</label><?php endif; ?>
 <div class="line"><button>Simpan</button> <?php if($edit): ?><a href="?kind=<?php echo e($kind); ?>">Kembali ke daftar</a><?php endif; ?></div></form></section>
+<?php endif; ?>
 <?php if($kind==='test' && $edit && $d['mode']!=='foto'): ?>
 <?php echo $__env->make('reference-approval', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 <?php endif; ?>
@@ -42,11 +47,7 @@ $female=\App\Support\LabReference::describe($row->data,'P')['label']??'—';
 <small><?php echo e($l===$female?$l:"L $l · P $female"); ?> <?php echo e($row->data['unit']??''); ?></small>
 <?php endif; ?>
 <?php if(isset($row->data['reference_source'])): ?><small><a href="<?php echo e($row->data['reference_source']['url']); ?>" target="_blank" rel="noopener noreferrer"><?php echo e($row->data['reference_source']['title']); ?> ↗</a></small><?php endif; ?>
-<?php else: ?> — <?php endif; ?></td><?php endif; ?><td><a href="?kind=<?php echo e($kind); ?>&edit=<?php echo e($row->id); ?>">Edit</a></td></tr><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></table></section>
-<?php endif; ?>
-<?php if(auth()->user()->role==='superadmin'): ?>
-<section><h2>Tambah pengguna</h2><form method="post" action="/users"><?php echo csrf_field(); ?><div class="grid"><label>Nama<input name="name" required></label><label>Email<input name="email" type="email" required></label><label>Kata sandi<input name="password" type="password" required minlength="12" placeholder="Minimal 12 karakter"></label><label>Peran<select name="role"><?php $__currentLoopData = \App\Http\Controllers\Clinic::ROLES; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $k=>$s): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><option value="<?php echo e($k); ?>"><?php echo e($s); ?></option><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></select></label></div><button>Buat akun</button></form></section>
-<?php endif; ?>
+<?php else: ?> — <?php endif; ?></td><?php endif; ?><td><?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->any([$module.'.update',$module.'.verify'])): ?><a href="?kind=<?php echo e($kind); ?>&edit=<?php echo e($row->id); ?>">Edit</a><?php endif; ?></td></tr><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></table></section>
 <?php $__env->stopSection(); ?>
 
 <?php echo $__env->make('layout', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH /Users/user/Downloads/sakura/resources/views/master.blade.php ENDPATH**/ ?>

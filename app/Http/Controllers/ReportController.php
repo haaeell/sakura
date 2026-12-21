@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -9,7 +10,10 @@ class ReportController extends Controller
 {
     public function __invoke(Request $request, Clinic $clinic)
     {
-        $clinic->allow('admin');
+        if ($request->boolean('print')) {
+            abort_unless($request->user()->can('reports.print'), 403);
+            Audit::record('reports', 'Buka cetak laporan');
+        }
         $filters = $request->validate([
             'from' => 'sometimes|required|date_format:Y-m-d',
             'to' => 'sometimes|required|date_format:Y-m-d',
@@ -38,6 +42,9 @@ class ReportController extends Controller
             ->groupByRaw('date(v.created_at)')->orderByDesc('tanggal')->get();
         $units = $tasks->groupBy('unit')->selectRaw("unit, count(*) as total, sum(case when status='Selesai' then 1 else 0 end) as done")->get()->keyBy('unit');
         if (($filters['format'] ?? null) === 'csv') {
+            abort_unless($request->user()->can('reports.export'), 403);
+            Audit::record('reports', 'Ekspor laporan');
+
             return response()->streamDownload(function () use ($daily, $units) {
                 $file = fopen('php://output', 'w');
                 fwrite($file, "\xEF\xBB\xBF");

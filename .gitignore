@@ -22,3 +22,7 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Private SQLite backups and generated framework files
+/storage/app/private/backups/
+/storage/framework/views/*.php

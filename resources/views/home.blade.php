@@ -20,7 +20,7 @@ $cards=[
 ];
 @endphp
 <div id="dashboard">
-@if(request('view')!=='patients')
+@if(request('view')!=='patients' && auth()->user()->can('dashboard.statistics'))
 <div class="row overview"><h2>Ringkasan {{$unit?$roles[$unit]:'Kunjungan'}}</h2>
 <div class="line"><i data-lucide="calendar-days"></i>{{now()->locale('id')->translatedFormat('l, j F Y')}}
 <form>
@@ -54,6 +54,7 @@ $pct=$total?round(100*$done/$total):0;
 </section></div>
 @endif
 @endif
+@can('patients.view')
 <section id="patients">
 <div class="row"><h2>{{$directory?'Kunjungan Terakhir':($pharmacy?'Pelayanan Obat':'Kunjungan Pasien')}} <small>{{$visits->total()}} {{$directory?'pasien':'kunjungan'}}</small></h2>
 <form id="filters" action="/#patients" class="line">
@@ -101,5 +102,8 @@ $pct=round(100*($unit?$v->filled/max(1,$v->required):$v->done/$v->total));
 <div class="row pages"><small>Halaman {{$visits->currentPage()}} dari {{$visits->lastPage()}}</small>
 <div class="line">@foreach([$visits->previousPageUrl(),$visits->nextPageUrl()] as $link)<a class="icon" @if($link) href="{{$link}}#patients" @else aria-disabled="true" @endif title="{{$loop->first?'Sebelumnya':'Berikutnya'}}"><i data-lucide="chevron-{{$loop->first?'left':'right'}}"></i></a>@endforeach</div></div>
 </section>
+@else
+<p>Gunakan menu di samping untuk membuka layanan Anda.</p>
+@endcan
 </div>
 @endsection

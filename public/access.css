@@ -1,0 +1,339 @@
+#access [hidden] {
+    display: none !important;
+}
+#access h2 small {
+    display: inline-block;
+    margin-left: 6px;
+    letter-spacing: 0;
+}
+#access .scroll {
+    max-height: 65vh;
+}
+#access .scroll td {
+    font-size: 13px;
+}
+#access .icon {
+    width: 30px;
+    height: 32px;
+}
+#access .icon svg {
+    width: 17px;
+}
+.access-filter {
+    display: grid;
+    grid-template-columns: minmax(180px, 2fr) minmax(145px, 1fr) minmax(
+            130px,
+            1fr
+        ) auto auto;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 20px;
+}
+#access .accounts .line {
+    gap: 4px;
+}
+.accounts td:first-child .line {
+    min-width: 130px;
+}
+.accounts td:nth-child(4) {
+    min-width: 96px;
+}
+.accounts td:nth-child(6) {
+    min-width: 96px;
+}
+.pager {
+    margin: 18px 0 0;
+}
+.drawer {
+    position: fixed;
+    margin: 0 0 0 auto;
+    width: min(460px, 100%);
+    height: 100dvh;
+    max-height: 100dvh;
+    max-width: 100%;
+    padding: 26px;
+    color: var(--body);
+    background: var(--surface);
+    border: 0;
+    overflow: auto;
+}
+.drawer[open] {
+    animation: slide-in 0.23s;
+}
+.drawer::backdrop {
+    background: #10153066;
+}
+@keyframes slide-in {
+    from {
+        transform: translateX(100%);
+    }
+}
+.drawer > .row {
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+}
+.drawer label {
+    margin: 16px 0;
+}
+.drawer form > button {
+    margin-top: 22px;
+    width: 100%;
+}
+#access .field-error {
+    color: var(--red);
+    margin-top: 5px;
+}
+.role-layout {
+    display: grid;
+    grid-template-columns: minmax(242px, 28fr) minmax(0, 72fr);
+    align-items: start;
+    gap: 20px;
+}
+.role-list {
+    padding: 16px;
+}
+.role-list .row button {
+    padding: 0 10px;
+    min-height: 36px;
+}
+.role-list .search {
+    margin-bottom: 16px;
+}
+.role-card {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 12px 7px 12px 13px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    margin-top: 10px;
+    transition: 0.2s;
+}
+.role-card > a {
+    flex: 1;
+    display: flex;
+    gap: 10px;
+    color: var(--heading);
+    font-weight: 700;
+    font-size: 13px;
+    align-items: flex-start;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+.role-card > a svg {
+    margin-top: 2px;
+    color: var(--secondary);
+}
+.role-card.current,
+.role-card:hover {
+    background: var(--soft);
+    border-color: var(--primary);
+}
+.role-card.current > a,
+.role-card.current > a svg {
+    color: var(--primary);
+}
+.role-card small {
+    font-size: 11px;
+    margin-top: 3px;
+}
+.role-card .on {
+    color: var(--green);
+}
+.role-card .popup {
+    padding: 8px;
+    width: 170px;
+    z-index: 5;
+}
+.role-card .popup button {
+    width: 100%;
+    justify-content: flex-start;
+    background: none;
+    color: var(--body);
+    min-height: 36px;
+}
+.role-card .popup button:hover {
+    background: var(--soft);
+    color: var(--primary);
+}
+.role-detail .search {
+    flex: 1;
+    min-width: 170px;
+}
+.role-detail #matrix .row {
+    gap: 8px;
+    margin: 16px 0 10px;
+}
+#matrix .row button {
+    padding: 0 11px;
+}
+#matrix .scroll {
+    margin-top: 14px;
+    max-height: 52vh;
+}
+#matrix td,
+#matrix th {
+    padding: 9px 5px;
+    text-align: center;
+    overflow-wrap: normal;
+}
+#matrix th {
+    z-index: 1;
+}
+#matrix th label {
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex-direction: column;
+}
+#matrix td:first-child,
+#matrix th:first-child {
+    text-align: left;
+    padding-left: 10px;
+}
+#matrix td:first-child {
+    min-width: 156px;
+}
+#matrix .line {
+    gap: 7px;
+}
+#matrix .fold {
+    margin-left: auto;
+}
+#matrix .fold[aria-expanded="false"] svg {
+    transform: rotate(-90deg);
+}
+#matrix .permission {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: center;
+    border-radius: 9px;
+    padding: 6px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-size: 12px;
+}
+#matrix .special .line {
+    flex-wrap: wrap;
+    padding-left: 27px;
+}
+#matrix .special .permission {
+    border-color: var(--border);
+    padding: 6px 10px;
+}
+#matrix .permission:has(:checked) {
+    background: var(--soft);
+    color: var(--primary);
+}
+#matrix .permission.changed {
+    border-color: var(--primary);
+}
+#matrix .actions {
+    margin: 0;
+    padding-bottom: 10px;
+    z-index: 2;
+}
+.soft-info {
+    font-size: 12px;
+    background: var(--bg);
+    padding: 12px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+@media (max-width: 970px) {
+    .role-layout {
+        display: block;
+    }
+    .role-list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+    }
+    .role-list > .row,
+    .role-list > .search {
+        grid-column: 1/-1;
+        margin: 0;
+    }
+    .role-card {
+        margin: 0;
+    }
+    .access-filter {
+        grid-template-columns: 1fr 1fr;
+    }
+    .access-filter .search {
+        grid-column: 1/-1;
+    }
+}
+@media (max-width: 650px) {
+    .role-detail {
+        padding: 12px;
+    }
+    .role-list {
+        padding: 12px;
+    }
+    .role-card {
+        padding: 8px;
+    }
+    .role-card > a svg {
+        display: none;
+    }
+    #matrix .actions button {
+        padding: 0 9px;
+    }
+    #access .accounts :is(thead) {
+        display: none;
+    }
+    .accounts tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 6px;
+        border-bottom: 1px solid var(--border);
+        padding: 12px 0;
+    }
+    .accounts td {
+        border: none;
+        padding: 2px;
+    }
+    .accounts td:nth-child(3),
+    .accounts td:nth-child(6) {
+        grid-column: 1/-1;
+    }
+    .accounts td:nth-child(6):before {
+        content: "Login terakhir · ";
+    }
+    .accounts td:last-child {
+        grid-column: 1/-1;
+    }
+}
+#matrix .action-groups {
+    margin: 12px 0;
+}
+#matrix .action-groups .line {
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+#matrix .action-groups label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px;
+    cursor: pointer;
+}
+#matrix tbody tr:not(.special) td:first-child {
+    position: sticky;
+    left: 0;
+    background: var(--surface);
+    z-index: 1;
+}
+#matrix thead th {
+    z-index: 2;
+}
+#matrix thead th:first-child {
+    left: 0;
+    z-index: 3;
+}

@@ -1,0 +1,354 @@
+[hidden] {
+    display: none !important;
+}
+.ts-wrapper {
+    font:
+        500 13px Jakarta,
+        sans-serif;
+    min-width: 0;
+    margin: 0;
+    color: var(--body);
+}
+label > .ts-wrapper,
+.form-field > .ts-wrapper {
+    margin-top: 7px;
+}
+.ts-wrapper.single .ts-control,
+.ts-wrapper.multi .ts-control,
+.ts-wrapper .ts-control,
+.ts-wrapper.input-active .ts-control {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 44px;
+    padding: 7px 34px 7px 12px;
+    background: var(--surface) !important;
+    border: 1px solid color-mix(in srgb, var(--border) 86%, var(--muted));
+    color: var(--heading);
+    border-radius: 11px !important;
+    box-shadow: none;
+    transition: border-color 0.2s;
+    cursor: pointer;
+}
+.ts-wrapper.focus .ts-control {
+    box-shadow: 0 0 0 3px var(--soft);
+    border-color: var(--primary);
+}
+.ts-wrapper.single .ts-control {
+    flex-wrap: nowrap;
+}
+.ts-wrapper.single .ts-control > .item {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.ts-wrapper.plugin-clear_button.has-items .ts-control {
+    padding-right: 49px;
+}
+.ts-wrapper .ts-control::after,
+.ts-wrapper .ts-control::before {
+    display: none !important;
+}
+.ts-wrapper .select-arrow {
+    position: absolute;
+    right: 11px;
+    top: calc(50% - 9px);
+    height: 18px;
+    width: 17px;
+    color: var(--secondary);
+    pointer-events: none;
+}
+.ts-wrapper.dropdown-active .select-arrow {
+    transform: rotate(180deg);
+}
+.ts-wrapper.plugin-clear_button .clear-button {
+    display: block;
+    opacity: 1;
+    right: 30px;
+    color: var(--secondary);
+    font-size: 18px;
+    background: none !important;
+}
+.ts-wrapper.disabled,
+.ts-wrapper.locked {
+    opacity: 0.68;
+    pointer-events: none;
+}
+.ts-wrapper.was-invalid.invalid .ts-control,
+select[aria-invalid="true"] + .ts-wrapper .ts-control {
+    border-color: var(--red);
+}
+.ts-control input,
+.ts-control,
+.ts-dropdown {
+    font:
+        500 13px/1.5 Jakarta,
+        sans-serif;
+    color: var(--body);
+}
+body .ts-control input:not([type="checkbox"]) {
+    padding: 0 !important;
+    height: 22px !important;
+    box-shadow: none !important;
+    width: auto !important;
+    min-width: 2px !important;
+    outline: none !important;
+    background: none !important;
+    margin: 0 !important;
+    border: none !important;
+    font: inherit;
+    color: var(--heading);
+}
+.ts-wrapper.multi .ts-control > .item {
+    background: var(--soft) !important;
+    color: var(--primary) !important;
+    border: none;
+    border-radius: 7px;
+    padding: 5px 8px;
+    margin: 0;
+}
+.ts-wrapper.multi .ts-control .remove {
+    border: 0 !important;
+    font-size: 17px;
+}
+.ts-dropdown {
+    z-index: 2000;
+    min-width: 0 !important;
+    background: var(--surface);
+    border: 1px solid var(--border) !important;
+    border-radius: 14px !important;
+    padding: 6px;
+    box-shadow: 0 10px 36px #1226611c;
+    margin: 0;
+}
+.ts-dropdown .option,
+.ts-dropdown .no-results,
+.ts-dropdown .loading {
+    padding: 10px 26px 10px 12px;
+    border-radius: 9px;
+    position: relative;
+    color: var(--body);
+    line-height: 1.5;
+}
+.ts-dropdown .option.active,
+.ts-dropdown .option.selected {
+    background: var(--soft);
+    color: var(--primary);
+}
+.ts-dropdown .option.selected:after {
+    content: "";
+    position: absolute;
+    right: 12px;
+    top: 13px;
+    width: 6px;
+    height: 11px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+.ts-dropdown .loading:after {
+    display: none;
+}
+.ts-dropdown .loading:before {
+    display: inline-block;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+.ts-dropdown .highlight {
+    color: var(--primary);
+    background: transparent !important;
+    font-weight: 700;
+}
+.overview .ts-wrapper {
+    min-width: 142px;
+}
+#options .ts-wrapper {
+    width: 100%;
+}
+body input[type="checkbox"],
+#registration .choice input[type="checkbox"],
+body input[type="radio"]:not(.segments input) {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    vertical-align: middle;
+    flex-shrink: 0;
+    background: var(--surface);
+    border: 1.5px solid var(--muted);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.18s;
+}
+body input[type="checkbox"]:is(:checked, :indeterminate),
+#registration .choice input[type="checkbox"]:checked {
+    background: var(--brand) center/16px no-repeat
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m4 10 4 4 8-9' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    border-color: var(--brand);
+}
+body input[type="checkbox"]:indeterminate {
+    background-image: linear-gradient(white, white);
+    background-size: 11px 2px;
+}
+body input[type="radio"]:not(.segments input) {
+    border-radius: 50%;
+}
+body input[type="radio"]:not(.segments input):checked {
+    background: var(--brand);
+    box-shadow: inset 0 0 0 4px var(--surface);
+    border-color: var(--primary);
+}
+input:is([type="radio"], [type="checkbox"]):hover {
+    border-color: var(--primary);
+}
+input:is([type="radio"], [type="checkbox"]):disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+input:is([type="radio"], [type="checkbox"]):is(
+        :user-invalid,
+        [aria-invalid="true"]
+    ) {
+    outline: 1px solid var(--red);
+}
+.switch-label,
+.radio-group,
+.radio-group label,
+.category-label,
+.test-picker .choice,
+.bulk label,
+.package-cards label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+body .switch-label input[type="checkbox"][role="switch"] {
+    width: 38px;
+    height: 22px;
+    border: none;
+    border-radius: 20px;
+    background: var(--muted);
+    position: relative;
+}
+body .switch-label input[type="checkbox"]:checked {
+    background: var(--brand);
+}
+.switch-label input:before {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    top: 3px;
+    left: 3px;
+    background: white;
+    box-shadow: 0 2px 3px #15205024;
+    border-radius: 50%;
+    transition: 0.18s;
+}
+.switch-label input:checked:before {
+    transform: translateX(16px);
+}
+.radio-group {
+    gap: 6px;
+    margin-top: 7px;
+    flex-wrap: wrap;
+}
+.radio-group label,
+.test-picker .choice,
+.package-cards label {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    min-height: 44px;
+    padding: 9px 10px;
+    transition: 0.2s;
+    flex: 1;
+}
+.radio-group label:has(:checked),
+.test-picker .choice:has(:checked),
+.package-cards label:has(:checked) {
+    color: var(--primary);
+    background: var(--soft);
+    border-color: var(--primary);
+}
+.option-field {
+    font-size: 13px;
+    font-weight: 600;
+}
+.inputs .form-field > input,
+.inputs .form-field > textarea {
+    margin-top: 7px;
+}
+.test-picker .pair,
+.package-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+.test-picker .choice svg {
+    width: 16px;
+}
+.test-picker .choice:hover,
+.package-cards label:hover {
+    border-color: var(--primary);
+}
+.test-picker #test-list {
+    overflow: auto;
+    max-height: 340px;
+    padding: 0 10px 10px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+}
+.test-picker .category-label {
+    padding: 12px 6px;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface);
+    color: var(--primary);
+}
+.test-picker .bulk {
+    margin: 14px 0;
+}
+.bulk button {
+    min-height: 34px;
+    padding: 0 10px;
+}
+.bulk-summary {
+    padding: 12px;
+    background: var(--bg);
+    border-radius: 12px;
+    margin-top: 12px;
+}
+@media (max-width: 670px) {
+    .test-picker .pair,
+    .package-cards {
+        grid-template-columns: 1fr;
+    }
+    .overview .ts-wrapper {
+        min-width: 122px;
+    }
+    .overview .ts-control {
+        font-size: 12px;
+    }
+}
+body input[type="radio"] {
+    padding: 0 !important;
+}
+.ts-wrapper.plugin-clear_button:not(.has-items) .clear-button {
+    display: none;
+}
+.ts-wrapper.plugin-clear_button .clear-button {
+    top: 50%;
+    transform: translateY(-50%);
+    margin: 0;
+    right: 34px;
+}
+.ts-wrapper .ts-control {
+    overflow: hidden;
+}
+#registration .ts-wrapper .ts-control > input {
+    margin: 0 !important;
+}

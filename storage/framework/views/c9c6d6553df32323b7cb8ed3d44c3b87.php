@@ -16,7 +16,7 @@
 <p>Periksa nilai, satuan dan arah batas terhadap rujukan yang disetujui klinik. Hanya Super Admin yang dapat mencatat verifikasi.</p>
 <?php endif; ?>
 <small>Perubahan berlaku untuk pendaftaran baru. Rujukan kunjungan sebelumnya tetap mengikuti data saat pendaftaran.</small>
-<?php if(auth()->user()->role==='superadmin'): ?>
+<?php if(auth()->user()->can('examinations.verify')): ?>
 <form method="post" action="/master/<?php echo e($edit->id); ?>/rujukan" id="verify-reference">
 <?php echo csrf_field(); ?>
 <input type="hidden" name="revision" value="<?php echo e(hash('sha256',json_encode([$edit->name,$d]))); ?>">

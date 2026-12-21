@@ -20,6 +20,8 @@ if (refMode) {
         $("#verify-reference button").prop("disabled", true);
         $("#unsaved").removeAttr("hidden");
     });
+}
+{
     $("#test-search").on("input", function () {
         const query = this.value.trim().toLowerCase();
         $("#catalog tbody tr").each(function () {
@@ -28,7 +30,7 @@ if (refMode) {
     });
 }
 $(document).on("input", "#results input[type=number]", function () {
-    const flag = this.closest("label").querySelector(".lab-flag");
+    const flag = this.closest(".form-field")?.querySelector(".lab-flag");
     if (!flag) return;
     const value = this.valueAsNumber;
     const { low, high } = flag.dataset;
@@ -45,3 +47,19 @@ $(document).on("input", "#results input[type=number]", function () {
     flag.textContent =
         { L: "L · Rendah", N: "N · Normal", H: "H · Tinggi" }[code] || "";
 });
+$(document)
+    .on("click", ".result-options button", function () {
+        const input =
+            this.closest(".form-field").querySelector("input[type=text]");
+        input.value = input.value === this.value ? "" : this.value;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+    })
+    .on("input", ".form-field input[type=text]", function () {
+        for (const button of this.closest(".form-field").querySelectorAll(
+            ".result-options button",
+        ))
+            button.setAttribute(
+                "aria-pressed",
+                String(this.value === button.value),
+            );
+    });

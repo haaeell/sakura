@@ -19,8 +19,12 @@ class DatabaseSeeder extends Seeder
             throw new \RuntimeException('Gunakan kata sandi demo bawaan atau isi DEMO_PASSWORD minimal 12 karakter.');
         }
         foreach (Clinic::ROLES as $role => $name) {
+            if (DB::table('users')->where('role', $role)->exists()) {
+                continue;
+            }
             DB::table('users')->insertOrIgnore(['name' => $name, 'role' => $role, 'email' => $role.'@sakura.test', 'password' => Hash::make($password)]);
         }
+        $this->call(AccessSeeder::class);
         $add = function ($kind, $name, $data = []) {
             DB::table('catalog')->insertOrIgnore(compact('name', 'kind') + ['data' => json_encode($data)]);
         };

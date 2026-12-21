@@ -112,7 +112,7 @@ setInterval(() => {
     refreshing = true;
     $.get(location.href, (html) => {
         const page = $("<div>").append($.parseHTML(html));
-        if (!page.find("#patients").length) return location.reload();
+        if (!page.find("#dashboard").length) return location.reload();
         for (const selector of [
             ".metrics",
             ".division",

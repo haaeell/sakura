@@ -15,8 +15,9 @@ $peak=max(1,$daily->max('total'));
 <div><h2>Laporan Kunjungan</h2>
 <small>Klinik Sakura Indramayu · <?php echo e($start->locale('id')->translatedFormat('j M Y')); ?> – <?php echo e($end->locale('id')->translatedFormat('j M Y')); ?> · <?php echo e(request('type')?:'Semua jenis'); ?> · <?php echo e(request('inst')?:'Semua instansi'); ?></small></div>
 <div class="line tools">
-<button class="outline" onclick="window.print()"><i data-lucide="printer"></i>Cetak / PDF</button>
-<a class="btn" href="<?php echo e(url()->query('/laporan',['from'=>$from,'to'=>$to,'format'=>'csv']+request()->only('inst','type'))); ?>"><i data-lucide="download"></i>Unduh CSV</a>
+<?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('reports.print')): ?><a class="soft" target="_blank" href="<?php echo e(request()->fullUrlWithQuery(['print'=>1])); ?>"><i data-lucide="printer"></i>Cetak / PDF</a><?php endif; ?>
+<?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('reports.export')): ?>
+<a class="btn" href="<?php echo e(url()->query('/laporan',['from'=>$from,'to'=>$to,'format'=>'csv']+request()->only('inst','type'))); ?>"><i data-lucide="download"></i>Unduh CSV</a><?php endif; ?>
 </div></div>
 <section class="filters">
 <form class="line" action="/laporan">
@@ -61,6 +62,7 @@ $pct=$count?round($finished*100/$count):0;
 <hr><small>Status terkini berdasarkan tanggal pendaftaran. Kunjungan selesai jika seluruh tugasnya selesai.</small>
 </section>
 </div>
+<?php echo $__env->make('print-mode',['printing'=>request()->boolean('print')], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 <?php $__env->stopSection(); ?>
 
 <?php echo $__env->make('layout', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH /Users/user/Downloads/sakura/resources/views/report.blade.php ENDPATH**/ ?>

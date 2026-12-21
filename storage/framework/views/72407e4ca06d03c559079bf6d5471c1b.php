@@ -1,17 +1,21 @@
 <?php
-$groups=['Menu Utama'=>[['Dashboard','layout-dashboard','/']]];
-if($admin) $groups['Menu Utama'][]=['Pendaftaran','clipboard-plus','/daftar'];
-$groups['Menu Utama'][]=['Data Pasien','users-round','/?view=patients'];
-foreach(['perawat'=>'heart-pulse','lab'=>'flask-conical','radiologi'=>'scan-line','dokter'=>'stethoscope','farmasi'=>'pill'] as $key=>$icon){
-    if($admin || $role==='dokter'||$key===$role)
-        $groups['Pemeriksaan'][]=[$key==='dokter'?'Monitoring Dokter':$roles[$key],$icon,$key==='dokter'?'/?view=doctor':'/?unit='.$key];
+$groups=[];
+if($user->can('dashboard.view'))$groups['Menu Utama'][]=['Dashboard','layout-dashboard','/'];
+if($user->can('registrations.view')&&$user->can('patients.view'))$groups['Menu Utama'][]=['Pendaftaran','clipboard-plus','/daftar'];
+if($user->can('patients.view'))$groups['Menu Utama'][]=['Data Pasien','users-round','/?view=patients'];
+if ($user->can('dashboard.view')&&$user->can('patients.view')){
+    foreach(['perawat'=>'heart-pulse','lab'=>'flask-conical','radiologi'=>'scan-line','farmasi'=>'pill'] as $key=>$icon){
+        if($user->can(\App\Support\Access::UNITS[$key].'.view'))$groups['Pemeriksaan'][]=[$roles[$key],$icon,'/?unit='.$key];
+    }
+    if($user->can('doctor.view')&&$user->can('doctor.monitoring'))$groups['Pemeriksaan'][]=['Monitoring Dokter','stethoscope','/?view=doctor'];
 }
-if($admin){
-    $groups['Manajemen'][]=['Laporan','chart-no-axes-combined','/laporan'];
-    foreach(['inst'=>'building-2','doctor'=>'user-round-check','rad'=>'scan-line','test'=>'microscope','package'=>'package'] as $key=>$icon)
-        $groups['Master Data'][]=[$key==='package'?'Paket Pemeriksaan':\App\Http\Controllers\Clinic::KINDS[$key],$icon,'/master?kind='.$key];
+if($user->can('reports.view'))$groups['Manajemen'][]=['Laporan','chart-no-axes-combined','/laporan'];
+foreach(['users'=>['Pengguna','users','/users'],'roles'=>['Role & Permission','shield-check','/roles'],'activity-logs'=>['Log Aktivitas','scroll-text','/activity']] as $key=>$link){
+    if($user->can($key.'.view'))$groups['Manajemen Akses'][]=$link;
 }
-if($role==='superadmin') $groups['Manajemen'][]=['Pengguna','users','/master?users=1'];
+foreach(['inst'=>'building-2','doctor'=>'user-round-check','rad'=>'scan-line','test'=>'microscope','package'=>'package'] as $key=>$icon){
+    if($user->can(\App\Support\Access::MASTERS[$key].'.view'))$groups['Master Data'][]=[$key==='package'?'Paket Pemeriksaan':\App\Http\Controllers\Clinic::KINDS[$key],$icon,'/master?kind='.$key];
+}
 $current=match(request()->path()){
     '/'=>request('unit')?'/?unit='.request('unit'):(request('view')?'/?view='.request('view'):'/'),
     'master'=>request('users')?'/master?users=1':'/master?kind='.request('kind','test'),
@@ -52,7 +56,7 @@ $current=match(request()->path()){
 </div>
 <div class="account">
 <b class="avatar"><?php echo e($initials); ?></b>
-<div><?php echo e($user->name); ?><small><?php echo e($roles[$role]); ?></small></div>
+<div><?php echo e($user->name); ?><small><?php echo e($roleLabel); ?></small></div>
 <form action="/logout" method="post"><?php echo csrf_field(); ?><button class="icon exit" title="Keluar"><i data-lucide="log-out"></i></button></form>
 </div>
 </nav>

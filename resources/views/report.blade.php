@@ -16,8 +16,9 @@ $peak=max(1,$daily->max('total'));
 <div><h2>Laporan Kunjungan</h2>
 <small>Klinik Sakura Indramayu · {{$start->locale('id')->translatedFormat('j M Y')}} – {{$end->locale('id')->translatedFormat('j M Y')}} · {{request('type')?:'Semua jenis'}} · {{request('inst')?:'Semua instansi'}}</small></div>
 <div class="line tools">
-<button class="outline" onclick="window.print()"><i data-lucide="printer"></i>Cetak / PDF</button>
-<a class="btn" href="{{url()->query('/laporan',['from'=>$from,'to'=>$to,'format'=>'csv']+request()->only('inst','type'))}}"><i data-lucide="download"></i>Unduh CSV</a>
+@can('reports.print')<a class="soft" target="_blank" href="{{request()->fullUrlWithQuery(['print'=>1])}}"><i data-lucide="printer"></i>Cetak / PDF</a>@endcan
+@can('reports.export')
+<a class="btn" href="{{url()->query('/laporan',['from'=>$from,'to'=>$to,'format'=>'csv']+request()->only('inst','type'))}}"><i data-lucide="download"></i>Unduh CSV</a>@endcan
 </div></div>
 <section class="filters">
 <form class="line" action="/laporan">
@@ -62,4 +63,5 @@ $pct=$count?round($finished*100/$count):0;
 <hr><small>Status terkini berdasarkan tanggal pendaftaran. Kunjungan selesai jika seluruh tugasnya selesai.</small>
 </section>
 </div>
+@include('print-mode',['printing'=>request()->boolean('print')])
 @endsection

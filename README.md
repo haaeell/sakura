@@ -10,6 +10,14 @@ Dari folder yang berisi artisan, jalankan `bash demo.sh`. Saat pertama dijalanka
 
 Jika inisialisasi berhenti setelah .env dibuat, perbaiki pesan error, pastikan APP_KEY sudah terisi atau jalankan `php artisan key:generate` jika kosong. Jalankan `php artisan migrate --seed` lalu `bash demo.sh`.
 
+## Pembaruan dan akun pribadi
+
+Untuk database lama, buat cadangan SQLite, jalankan `composer install` lalu `php artisan migrate`. Migrasi menambahkan tujuh role awal, mempertahankan ID dan hash sandi, serta membuat username unik dari bagian email sebelum @. Email tetap dapat digunakan untuk masuk. Seeder akses dapat dijalankan ulang dengan `php artisan db:seed --class=AccessSeeder` tanpa mengganti izin yang sudah diedit.
+
+Masuk sebagai Super Admin lalu buka **Manajemen Akses → Pengguna**. Buat akun terpisah untuk setiap petugas, pilih satu atau beberapa role dan berikan sandi sementara minimal 12 karakter. Pengguna wajib menggantinya saat pertama masuk atau setelah reset. Nonaktifkan akun untuk mencabut sesi dan mempertahankan riwayat.
+
+Di **Role & Permission**, duplikat Laboratorium untuk membuat Kepala Laboratorium, lalu sesuaikan izin. Akses tugas memerlukan `patients.view` dan izin lihat divisi seperti `laboratory.view`. Tambahkan izin input, edit, selesai atau revisi sesuai tanggung jawab. Izin semua role aktif digabungkan. Role Super Admin dilindungi dan pengguna tidak dapat mengubah role miliknya sendiri. Periksa perubahan di **Log Aktivitas**.
+
 ## Skenario uji
 
 Semua akun demo menggunakan kata sandi lokal yang sama. Gunakan profil browser terpisah atau keluar sebelum pindah akun.
@@ -22,7 +30,7 @@ Semua akun demo menggunakan kata sandi lokal yang sama. Gunakan profil browser t
 | radiologi@sakura.test | Unggah JPG/PNG dan pilih radiologis. Isi catatan dengan **teks tebal** bila perlu. |
 | farmasi@sakura.test | Catat satu pelayanan obat bila diminta dalam kunjungan. |
 | dokter@sakura.test | Lihat status, hasil gabungan, foto dan kunjungan lain. Gunakan Cetak / PDF lalu pilih Simpan sebagai PDF. |
-| superadmin@sakura.test | Pantau hasil, kelola master dan tambahkan pengguna di bagian bawah Data master. |
+| superadmin@sakura.test | Pantau hasil, kelola master dan kelola akun lewat Manajemen Akses. |
 
 Untuk pasien umum, cari pasien lama lalu pilih parameter satuan. Pekerjaan lab dan radiologi mengikuti parameter. Perawat dan farmasi bersifat opsional pada kunjungan umum. Status lengkap mensyaratkan semua tugas yang dibuat telah selesai. Daftar kunjungan dan hasil gabungan diperbarui setiap 15 detik saat tab aktif. Penyimpanan draft dilakukan manual. Pembukaan revisi mempertahankan hasil dan mencatat versi di task_versions.
 

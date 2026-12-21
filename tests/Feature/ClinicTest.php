@@ -110,7 +110,8 @@ class ClinicTest extends TestCase
         $this->get('/?status=complete')->assertViewHas('visits', fn ($v) => $v->total() === 1 && $v->first()->id === 2);
         $this->get('/?type=MCU')->assertDontSee('Pasien Dashboard');
         $this->asRole('farmasi');
-        $this->get('/?unit=lab')->assertViewHas('unit', 'farmasi')
+        $this->get('/?unit=lab')->assertForbidden();
+        $this->get('/')->assertViewHas('unit', 'farmasi')
             ->assertViewHas('summary', fn ($s) => $s->visits === 1 && $s->pending === 1)
             ->assertViewHas('tasks', fn ($t) => $t->flatten()->pluck('unit')->all() === ['farmasi'])
             ->assertDontSee('Aktivitas terbaru');

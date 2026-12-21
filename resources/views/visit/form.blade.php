@@ -1,9 +1,10 @@
 <form action="/tugas/{{$t->id}}" method="post" enctype="multipart/form-data">@csrf
+<input type="hidden" name="task_id" value="{{$t->id}}">
 <input type="hidden" name="version" value="{{$t->version}}">
 @if($t->unit==='radiologi')
 <strong>RAD{{date('y',strtotime($v->created_at))}} {{sprintf('%05d',$t->id)}} · {{collect($order['tests'])->where('mode','foto')->pluck('name')->join(', ')}}</strong>
 @if($t->photo)<a href="/foto/{{$t->id}}" target="_blank"><img src="/foto/{{$t->id}}" alt="Buka foto ukuran penuh"></a>@endif
-@if($editable)<label>Foto rontgen · PNG atau JPG, maks. 8 MB<input name="photo" type="file" accept="image/png,image/jpeg"></label><p>Gunakan **teks** untuk huruf tebal.</p>@endif
+@if($editable && $viewer->can('radiology.upload'))<label>Foto rontgen · PNG atau JPG, maks. 8 MB<input name="photo" type="file" accept="image/png,image/jpeg"></label><p>Gunakan **teks** untuk huruf tebal.</p>@endif
 @endif
 @php
 $groups=$t->fields;
@@ -19,13 +20,22 @@ if (!$editable && $t->unit==='perawat') {
 <h3>{{$title}}</h3>
 <div class="grid {{$title==='Pemeriksaan fisik'?'vitals':''}} {{$editable?'inputs':'readings'}} {{$title==='Riwayat penyakit'?'conditions':''}}">
 @foreach($fields as $k=>$f)
-@php $val=$editable?old('d.'.$k,$t->data[$k]??null):($t->data[$k]??null); @endphp
-<label class="{{!$editable&&$f[1]==='choice'&&$val==='Ya'?'positive':''}} {{$f[1]==='textarea'?'wide':''}}"><div class="field-label">{{$f[0]}} {{$editable&&($f[2]??false)?'*':''}}</div>
+@php $val=$editable&&old('task_id')==$t->id?old('d.'.$k,$t->data[$k]??null):($t->data[$k]??null); @endphp
+<div class="form-field {{!$editable&&$f[1]==='choice'&&$val==='Ya'?'positive':''}} {{$f[1]==='textarea'?'wide':''}}"><label class="field-label" for="field-{{$t->id}}-{{$k}}">{{$f[0]}} {{$editable&&($f[2]??false)?'*':''}}</label>
 @if($editable)
-@if($f[1]==='textarea')<textarea name="d[{{$k}}]" rows="3">{{$val}}</textarea>
-@elseif(in_array($f[1],['choice','rad','doctor']))
-<select name="d[{{$k}}]"><option value="">Pilih</option>@foreach($f[1]==='choice'?['Tidak','Ya']:$cat->where('kind',$f[1])->pluck('name') as $opt)<option @selected($val===$opt)>{{$opt}}</option>@endforeach</select>
-@else<input type="{{$f[1]}}" name="d[{{$k}}]" value="{{$val}}" @if($f[1]==='number') step="any" @endif>
+@if($f[1]==='textarea')<textarea id="field-{{$t->id}}-{{$k}}" name="d[{{$k}}]" rows="3">{{$val}}</textarea>
+@elseif($f[1]==='choice')
+<x-options name="d[{{$k}}]" :options="['Tidak'=>'Tidak','Ya'=>'Ya']" :current="$val"/>
+@elseif(in_array($f[1],['rad','doctor']))
+<select id="field-{{$t->id}}-{{$k}}" name="d[{{$k}}]"><option value="">Pilih</option>@foreach($f[1]==='choice'?['Tidak','Ya']:$cat->where('kind',$f[1])->pluck('name') as $opt)<option @selected($val===$opt)>{{$opt}}</option>@endforeach</select>
+@else<input type="{{$f[1]}}" id="field-{{$t->id}}-{{$k}}" name="d[{{$k}}]" value="{{$val}}" @if($f[1]==='number') step="any" @endif>
+@if($t->unit==='lab' && $f[1]==='text' && in_array($order['tests'][substr($k,1)]['name'],['Rapid Antigen','PCR','Morphine','Cocaine','Benzodiazephine','Amphetamine','Metamphetamine','Marijuana (THC)'],true))
+<div class="result-options" role="group" aria-label="Pilihan cepat {{$f[0]}}">
+@foreach(['Positif','Negatif'] as $answer)
+<button type="button" aria-pressed="{{$val===$answer?'true':'false'}}" value="{{$answer}}">{{$answer}}</button>
+@endforeach
+</div>
+@endif
 @endif
 @else
 <div class="answer">@if($t->unit==='radiologi'&&$k==='note'){!! preg_replace('/\*\*(.+?)\*\*/','<strong>$1</strong>',e($val??'—')) !!}@elseif($f[1]==='datetime-local' && filled($val)){{date('d/m/Y · H:i',strtotime($val)).' WIB'}}@elseif(filled($val)){{$val}}@else<em>Belum diisi</em>@endif</div>
@@ -33,11 +43,11 @@ if (!$editable && $t->unit==='perawat') {
 @if($t->unit==='lab')
 <x-lab-reference :test="$order['tests'][substr($k,1)]" :sex="$p->sex" :value="$val"/>
 @endif
-</label>
+</div>
 @endforeach</div>
 @if($title==='Pemeriksaan fisik' && isset($t->data['imt']))<p>IMT terakhir tersimpan · {{$t->data['imt']}} kg/m²</p>@endif
 @endforeach
-@if($editable)<div class="actions"><button class="soft" name="status" value="Draft">Simpan draft</button> <button name="status" value="Selesai">Selesaikan pemeriksaan</button></div>
+@if($editable)<div class="actions"><button class="soft" name="status" value="Draft">Simpan draft</button> @can($module.'.complete')<button name="status" value="Selesai">Selesaikan pemeriksaan</button>@endcan</div>
 @elseif($own)
 <button class="soft" name="status" value="Revisi">Buka untuk revisi</button>
 @endif</form>

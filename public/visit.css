@@ -192,15 +192,15 @@
     gap: 12px;
     grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-.readings label {
+.readings .form-field {
     background: var(--bg);
     border-radius: 11px;
     padding: 12px 16px;
 }
-.readings label:not(.wide) {
+.readings .form-field:not(.wide) {
     grid-column: span 2;
 }
-.perawat .readings:is(.vitals, .conditions) label:not(.wide) {
+.perawat .readings:is(.vitals, .conditions) .form-field:not(.wide) {
     grid-column: span 1;
 }
 .readings .field-label {
@@ -368,7 +368,7 @@
     .readings {
         gap: 8px;
     }
-    .readings label {
+    .readings .form-field {
         padding: 10px;
     }
     .readings .wide {
@@ -420,7 +420,7 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 5px;
     }
-    .readings label,
+    .readings .form-field,
     .readings .wide,
     .lab-table th,
     .lab-table td {
@@ -462,4 +462,27 @@
 #visit .inputs :is(input, textarea, select) {
     scroll-margin-block: calc(var(--bar) + var(--patient-height, 120px) + 15px)
         90px;
+}
+.result-options {
+    display: flex;
+    gap: 5px;
+    margin: 6px 0;
+}
+.result-options button {
+    background: var(--surface);
+    color: var(--body);
+    border: 1px solid var(--border);
+    min-height: 36px;
+    flex: 1;
+    font-size: 13px;
+}
+.result-options button[aria-pressed="true"] {
+    background: var(--soft);
+    color: var(--primary);
+    border-color: var(--primary);
+}
+@media print {
+    .result-options {
+        display: none;
+    }
 }

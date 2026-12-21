@@ -4,7 +4,9 @@
         document.querySelector("#registration-data").textContent,
     );
     let selected = initial.selected,
-        existing = Boolean(selected || $("#lookup").val()),
+        existing = Boolean(
+            selected || $("#lookup").val() || !$("[data-mode=new]").length,
+        ),
         request,
         timer;
     const money = (value) => "Rp " + Number(value).toLocaleString("id-ID");
@@ -98,41 +100,19 @@
         mode(this.dataset.mode === "return");
         $(existing ? "#lookup" : "[name=name]").trigger("focus");
     });
-    function filterTests() {
-        const q = $("#test-query").val().trim().toLowerCase(),
-            category = $("#category").val();
-        let any = false;
-        $(".category").each(function () {
-            let found = false;
-            $(this)
-                .find(".choice")
-                .each(function () {
-                    const match = this.textContent.toLowerCase().includes(q);
-                    this.hidden = !match;
-                    if (match) found = true;
-                });
-            this.hidden =
-                !found ||
-                Boolean(category && category !== this.dataset.category);
-            if (!this.hidden) any = true;
-        });
-        $("#nothing").prop("hidden", any);
-        $("#test-list").scrollTop(0);
-    }
-    $("#category,#test-query").on("input change", filterTests);
     function update() {
         const mcu = $("[name=type]:checked").val() === "MCU";
         toggle("#general", !mcu);
         toggle("#mcu", mcu);
         const pkg = $("[name=package] option:selected"),
-            items = $("#test-list :checked").get();
+            items = $("#test-list .choice :checked").get();
         const list = mcu
             ? pkg.data("tests") || []
             : items.map((i) => i.dataset.name);
         const newInfo = [
             formatDate($("[name=birth]").val()),
-            $("[name=sex]").val()
-                ? $("[name=sex] option:selected").text()
+            $("[name=sex]:checked").val()
+                ? $("[name=sex]:checked").parent().text()
                 : null,
         ].filter(Boolean);
         $("#who").text(
@@ -178,6 +158,9 @@
                     })
                     .click(() => {
                         items[index].checked = false;
+                        items[index].dispatchEvent(
+                            new Event("change", { bubbles: true }),
+                        );
                         update();
                     })
                     .appendTo(row);
@@ -226,6 +209,7 @@
     }
     $(form).on("input change", "[name]", update);
     $(form).on("keydown", "input:not([type=checkbox])", function (event) {
+        if (event.target.closest(".ts-wrapper")) return;
         if (event.key === "Enter") {
             event.preventDefault();
             if (this.id === "lookup")
@@ -241,9 +225,17 @@
             e.stopPropagation();
         }
     });
+    $("[name=package_card]").on("change", function () {
+        const el = document.querySelector("select[name=package]");
+        el.tomselect.setValue(this.value);
+    });
+    $("select[name=package]").on("change", function () {
+        for (const card of form.querySelectorAll("[name=package_card]"))
+            card.checked = card.value === this.value;
+    });
     mode(existing);
     renderMatches(initial.matches);
     pick(selected);
-    filterTests();
+
     window.addEventListener("pageshow", () => mode(existing));
 })();

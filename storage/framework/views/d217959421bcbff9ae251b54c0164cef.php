@@ -1,2 +1,2 @@
-<a href="/" class="brand"><img src="/sakura.svg" alt="Klinik Sakura"><div>Sakura<small>Klinik & Laboratorium</small></div></a>
+<a href="<?php echo e($landing??(auth()->check()?\App\Support\Access::landing(auth()->user()):'/')); ?>" class="brand"><img src="/sakura.svg" alt="Klinik Sakura"><div>Sakura<small>Klinik & Laboratorium</small></div></a>
 <?php /**PATH /Users/user/Downloads/sakura/resources/views/components/brand.blade.php ENDPATH**/ ?>

@@ -1,23 +1,43 @@
 <?php
 
+use App\Http\Controllers\AccessController;
 use App\Http\Controllers\Clinic;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SessionController;
+use App\Http\Middleware\ActiveAccount;
 use Illuminate\Support\Facades\Route;
 
-Route::controller(Clinic::class)->group(function () {
-    Route::view('/login', 'login')->name('login');
-    Route::post('/login', 'login')->middleware('throttle:8,1');
-    Route::middleware('auth')->group(function () {
-        Route::post('/logout', 'logout');
+Route::view('/login', 'login')->name('login');
+Route::post('/login', [SessionController::class, 'login'])->middleware('throttle:8,1');
+Route::middleware(['auth', ActiveAccount::class])->group(function () {
+    Route::get('/session/status', [SessionController::class, 'status']);
+    Route::post('/logout', [SessionController::class, 'logout']);
+    Route::view('/password', 'password');
+    Route::post('/password', [SessionController::class, 'password'])->middleware('throttle:8,1');
+    Route::get('/laporan', ReportController::class)->can('reports.view')->name('reports');
+    Route::controller(Clinic::class)->group(function () {
         Route::get('/', 'index');
-        Route::get('/laporan', \App\Http\Controllers\ReportController::class)->name('reports');
-        Route::get('/daftar', 'register');
-        Route::post('/daftar', 'store');
+        Route::get('/daftar', 'register')->can('registrations.view');
+        Route::post('/daftar', 'store')->can('registrations.create');
         Route::get('/master', 'master');
-        Route::post('/master/{id}/rujukan', 'verifyReference')->whereNumber('id');
+        Route::post('/master/{id}/rujukan', 'verifyReference')->whereNumber('id')->can('examinations.verify');
         Route::post('/master', 'saveMaster');
-        Route::post('/users', 'user');
-        Route::get('/kunjungan/{id}', 'show');
-        Route::post('/tugas/{id}', 'save');
-        Route::get('/foto/{id}', 'photo');
+        Route::get('/kunjungan/{id}', 'show')->can('patients.view');
+        Route::post('/tugas/{id}', 'save')->can('patients.view');
+        Route::get('/foto/{id}', 'photo')->can('radiology.view');
+    });
+    Route::controller(AccessController::class)->group(function () {
+        Route::get('/users', 'users')->can('users.view');
+        Route::get('/users/options', 'options')->can('users.view');
+        Route::post('/users', 'saveUser')->can('users.create');
+        Route::post('/users/{user}', 'saveUser')->can('users.update');
+        Route::post('/users/{user}/password', 'reset')->can('users.reset-password');
+        Route::post('/users/{user}/active', 'toggle')->can('users.deactivate');
+        Route::get('/roles', 'roles')->can('roles.view');
+        Route::post('/roles', 'saveRole')->can('roles.create');
+        Route::post('/roles/{role}', 'saveRole')->can('roles.update');
+        Route::post('/roles/{role}/permissions', 'permissions')->can('roles.assign-permission');
+        Route::delete('/roles/{role}', 'remove')->can('roles.delete');
+        Route::get('/activity','events')->can('activity-logs.view');
     });
 });

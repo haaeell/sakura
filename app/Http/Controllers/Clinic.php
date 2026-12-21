@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Access;
+use App\Support\Audit;
 use App\Support\LabReference;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -18,49 +19,6 @@ class Clinic extends Controller
 
     const KINDS = ['test' => 'Pemeriksaan', 'package' => 'Paket MCU', 'inst' => 'Instansi', 'doctor' => 'Dokter', 'rad' => 'Radiologis'];
 
-    public function allow(...$roles)
-    {
-        $role = Auth::user()->role;
-        abort_unless($role === 'superadmin' || in_array($role, $roles, true), 403);
-
-        return $role;
-    }
-
-    public function logEvent($action)
-    {
-        DB::table('events')->insert(['user_id' => Auth::id(), 'action' => $action, 'created_at' => now()]);
-    }
-
-    public function login(Request $r)
-    {
-        $credentials = $r->validate(['email' => 'required|email', 'password' => 'required|string']);
-        if (! Auth::attempt($credentials)) {
-            return back()->withErrors(['email' => 'Email atau kata sandi salah.']);
-        }
-        $r->session()->regenerate();
-
-        return redirect('/');
-    }
-
-    public function logout(Request $r)
-    {
-        Auth::logout();
-        $r->session()->invalidate();
-        $r->session()->regenerateToken();
-
-        return redirect('/login');
-    }
-
-    public function user(Request $r)
-    {
-        $this->allow();
-        $v = $r->validate(['email' => 'required|email|unique:users', 'name' => 'required|string|max:100', 'password' => 'required|string|min:12|max:72', 'role' => ['required', Rule::in(array_keys(self::ROLES))]]);
-        DB::table('users')->insert(['password' => Hash::make($v['password']), 'role' => $v['role']] + $v);
-        $this->logEvent('Tambah pengguna '.$v['email']);
-
-        return back()->with('ok', 'Akun dibuat.');
-    }
-
     public static function code($v)
     {
         return 'KSI'.date('ym', strtotime($v->created_at)).sprintf('%05d', $v->id);
@@ -68,7 +26,12 @@ class Clinic extends Controller
 
     public function index(Request $r)
     {
-        $role = $this->allow(...array_keys(self::ROLES));
+        $user = $r->user();
+        abort_unless($user->can($r->input('view') === 'patients' ? 'patients.view' : 'dashboard.view'), 403);
+        if ($r->input('view') === 'doctor') {
+            abort_unless($user->can('doctor.view') && $user->can('doctor.monitoring'), 403);
+        }
+        $allowed = Access::units($user);
         $units = ['perawat' => 'heart-pulse', 'lab' => 'flask-conical', 'radiologi' => 'scan-line', 'farmasi' => 'pill'];
         $r->validate([
             'unit' => ['nullable', Rule::in(array_keys($units))],
@@ -76,8 +39,12 @@ class Clinic extends Controller
             'inst' => 'nullable|string', 'q' => 'nullable|string', 'type' => 'nullable|string',
             'status' => 'nullable|string', 'period' => 'nullable|in:all,day,week,month,year',
         ]);
-        $unit = isset($units[$role]) ? $role : (isset($units[$r->input('unit', '')]) ? $r->unit : null);
-        $scope = DB::table('tasks')->when($unit, fn ($b) => $b->where('unit', $unit));
+        $units = array_intersect_key($units, array_flip($allowed));
+        if ($r->filled('unit')) {
+            abort_unless(isset($units[$r->unit]), 403);
+        }
+        $unit = $r->input('unit') ?: (count($allowed) === 1 ? $allowed[0] : null);
+        $scope = DB::table('tasks')->whereIn('unit', $unit ? [$unit] : $allowed);
         $aggregate = (clone $scope)->groupBy('visit_id')->selectRaw("visit_id, count(*) total, sum(case when status='Selesai' then 1 else 0 end) done, sum(case when status='Belum' then 1 else 0 end) waiting");
         $q = DB::table('visits as v')->joinSub($aggregate, 'a', 'a.visit_id', 'v.id');
         $institutions = (clone $q)->distinct()->pluck('v.order_data->inst as institution')->filter()->sort();
@@ -145,7 +112,7 @@ class Clinic extends Controller
                 $visit->required = $fields->count();
             }
         }
-        $events = in_array($role, ['admin', 'superadmin']) ? DB::table('events')->latest('id')->limit(6)->get() : collect();
+        $events = $user->can('activity-logs.view') ? DB::table('events')->whereNotIn('action', ['Lihat hasil', 'Lihat foto'])->latest('id')->limit(6)->get() : collect();
 
         return view('home', compact('visits', 'tasks', 'units', 'unit', 'institutions', 'periods', 'period', 'summary', 'progress', 'series', 'events'));
     }
@@ -191,16 +158,29 @@ class Clinic extends Controller
 
     public function master()
     {
-        $this->allow('admin');
+        if (request()->boolean('users')) {
+            abort_unless(auth()->user()->can('users.view'), 403);
+
+            return redirect('/users');
+        }
+        $kind = request('kind', 'test');
+        abort_unless(is_string($kind) && isset(Access::MASTERS[$kind]), 404);
+        $module = Access::MASTERS[$kind];
+        abort_unless(auth()->user()->can("$module.view"), 403);
+        if (request('edit')) {
+            abort_unless(auth()->user()->canAny(["$module.update", "$module.verify"]), 403);
+        }
 
         return view('master', ['cat' => $this->catalog()]);
     }
 
     public function saveMaster(Request $r)
     {
-        $this->allow('admin');
+
         $kind = $r->validate(['kind' => ['required', Rule::in(array_keys(self::KINDS))]])['kind'];
         $id = $r->integer('id');
+        $module = Access::MASTERS[$kind];
+        abort_unless($r->user()->can("$module.view") && $r->user()->can($module.($id ? '.update' : '.create')), 403);
         $name = $r->validate(['name' => ['required', 'string', 'max:160', Rule::unique('catalog')->where('kind', $kind)->ignore($id)]])['name'];
         $data = [];
         if (in_array($kind, ['test', 'package'])) {
@@ -236,7 +216,7 @@ class Clinic extends Controller
             } else {
                 $id = DB::table('catalog')->insertGetId($row);
             }
-            $this->logEvent("Master $kind #$id");
+            Audit::record(Access::MASTERS[$kind], isset($old) ? 'Edit master' : 'Tambah master', $id);
         });
 
         if ($kind === 'test' && $data['mode'] !== 'foto') {
@@ -248,7 +228,7 @@ class Clinic extends Controller
 
     public function verifyReference(Request $r, int $id)
     {
-        $this->allow();
+        abort_unless($r->user()->can('examinations.view'), 403);
         $input = $r->validate(['revision' => 'required|string', 'decision' => 'required|in:approve,revoke']);
         $approve = $input['decision'] === 'approve';
         if ($approve) {
@@ -271,7 +251,7 @@ class Clinic extends Controller
             }
             $data['verified'] = $approve;
             $query->update(['data' => json_encode($data)]);
-            $this->logEvent(($approve ? 'Verifikasi' : 'Cabut verifikasi')." rujukan #$id ".$row->name);
+            Audit::record('examinations', $approve ? 'Verifikasi rujukan' : 'Cabut verifikasi', $id);
         });
 
         return redirect("/master?kind=test&edit=$id")->with('ok', $approve ? 'Rujukan terverifikasi untuk pendaftaran baru.' : 'Verifikasi dicabut untuk pendaftaran baru.');
@@ -284,7 +264,7 @@ class Clinic extends Controller
 
     public function register(Request $r)
     {
-        $this->allow('admin');
+        abort_unless($r->user()->can('patients.view'), 403);
         $patients = collect();
         $query = DB::table('patients')->select('id', 'name', 'birth', 'sex');
         if ($r->filled('find')) {
@@ -310,7 +290,10 @@ class Clinic extends Controller
 
     public function store(Request $r)
     {
-        $this->allow('admin');
+        abort_unless($r->user()->can('registrations.view') && $r->user()->can('patients.view'), 403);
+        if (! $r->filled('patient_id')) {
+            abort_unless($r->user()->can('patients.create'), 403);
+        }
         $type = $r->validate(['type' => 'required|in:Umum,MCU', 'patient_id' => 'nullable|integer|min:1|exists:patients,id'])['type'];
         $cat = $this->catalog();
         $order = ['inst' => '', 'doctor' => '', 'package' => '', 'tests' => []];
@@ -357,12 +340,14 @@ class Clinic extends Controller
             foreach (array_unique($units) as $unit) {
                 DB::table('tasks')->insert(['visit_id' => $id, 'unit' => $unit, 'created_at' => now(), 'updated_at' => now()]);
             }
-            $this->logEvent("Pendaftaran #$id");
+            Audit::record('registrations', 'Pendaftaran pasien', $id);
 
             return $id;
         });
 
-        return redirect("/kunjungan/$id")->with('ok', 'Pendaftaran tersimpan dan tugas sudah dibagikan.');
+        $authorized = DB::table('tasks')->where('visit_id', $id)->whereIn('unit', Access::units($r->user()))->exists();
+
+        return redirect($authorized ? "/kunjungan/$id" : '/daftar')->with('ok', 'Pendaftaran tersimpan dan tugas sudah dibagikan.');
     }
 
     public function fields($unit, $order)
@@ -400,34 +385,50 @@ class Clinic extends Controller
         return $fields;
     }
 
-    public function show($id)
+    public function show(Request $r, $id)
     {
-        $role = $this->allow(...array_keys(self::ROLES));
+        $user = $r->user();
+        $allowed = Access::units($user);
+        $printing = $r->boolean('print');
+        $fullPrint = $user->can('registrations.print') || ($user->can('doctor.view') && $user->can('doctor.print'));
+        $printUnits = $fullPrint ? $allowed : array_filter($allowed, fn ($unit) => $user->can(Access::UNITS[$unit].'.print'));
         $v = DB::table('visits')->find($id);
         abort_unless($v, 404);
         $p = DB::table('patients')->find($v->patient_id);
         $order = json_decode($v->order_data, true);
-        $tasks = DB::table('tasks')->where('visit_id', $id)->get();
-        if (! in_array($role, ['admin', 'superadmin', 'dokter'])) {
-            $tasks = $tasks->where('unit', $role);
-            abort_if($tasks->isEmpty(), 403);
-        }
+        $tasks = DB::table('tasks')->where('visit_id', $id)->whereIn('unit', $printing ? $printUnits : $allowed)->get();
+        abort_if($tasks->isEmpty(), 403);
+        $canPrint = $tasks->whereIn('unit', $printUnits)->isNotEmpty();
+        Audit::record('patients', $printing ? 'Buka cetak hasil' : 'Lihat hasil', $v->id);
         foreach ($tasks as $t) {
             $t->fields = $this->fields($t->unit, $order);
             $t->data = json_decode($t->results ?? '{}', true);
             $t->writer = DB::table('users')->where('id', $t->author)->value('name');
         }
         $cat = $this->catalog();
-        $history = in_array($role, ['admin', 'superadmin', 'dokter']) ? DB::table('visits')->where('patient_id', $p->id)->where('id', '<>', $id)->orderByDesc('id')->get() : collect();
+        $history = $user->canAny(['doctor.history', 'patients.history']) ? DB::table('visits')->whereIn('id', DB::table('tasks')->whereIn('unit', $allowed)->select('visit_id'))->where('patient_id', $p->id)->where('id', '<>', $id)->orderByDesc('id')->get() : collect();
 
-        return view('visit', compact('v', 'p', 'order', 'tasks', 'cat', 'history'));
+        return view('visit', compact('v', 'p', 'order', 'tasks', 'cat', 'history', 'canPrint', 'printing'));
     }
 
     public function save(Request $r, $id)
     {
         $t = DB::table('tasks')->find($id);
         abort_unless($t, 404);
-        abort_unless(Auth::user()->role === $t->unit, 403);
+        $module = Access::UNITS[$t->unit];
+        $user = $r->user();
+        abort_unless($user->can("$module.view"), 403);
+        if ($r->input('status') === 'Revisi') {
+            abort_unless($user->can("$module.revise"), 403);
+        } else {
+            abort_unless(Access::writable($t), 403);
+            if ($r->input('status') === 'Selesai') {
+                abort_unless($user->can("$module.complete"), 403);
+            }
+            if ($r->hasFile('photo')) {
+                abort_unless($t->unit === 'radiologi' && $user->can('radiology.upload'), 403);
+            }
+        }
         $order = json_decode(DB::table('visits')->find($t->visit_id)->order_data, true);
         $status = $r->validate(['status' => 'required|in:Draft,Selesai,Revisi', 'version' => 'required|integer|min:0'])['status'];
         if (($t->status === 'Selesai') !== ($status === 'Revisi')) {
@@ -462,7 +463,12 @@ class Clinic extends Controller
             $ok = DB::table('tasks')->where('id', $t->id)->where('version', $r->integer('version'))->update(['status' => $status, 'results' => json_encode($data), 'author' => Auth::id(), 'updated_at' => now(), 'photo' => $photo, 'version' => $t->version + 1]);
             abort_unless($ok, 409, 'Data sudah diperbarui. Muat ulang halaman.');
             DB::table('task_versions')->insert(['task_id' => $t->id, 'version' => $t->version + 1, 'author' => Auth::id(), 'results' => json_encode($data), 'photo' => $photo, 'status' => $status, 'created_at' => now()]);
-            $this->logEvent("Tugas #$t->id $status versi ".($t->version + 1));
+            Audit::record(Access::UNITS[$t->unit], match ($status) {
+                'Selesai' => 'Selesaikan pemeriksaan','Revisi' => 'Buka revisi',default => $t->version ? 'Edit hasil' : 'Input hasil'
+            }, $t->id, ['before' => [$t->status, $t->version], 'after' => [$status, $t->version + 1]]);
+            if ($photo !== $t->photo) {
+                Audit::record('radiology', 'Unggah foto', $t->id);
+            }
         });
 
         return back()->with('ok', 'Status pemeriksaan diperbarui.');
@@ -470,9 +476,11 @@ class Clinic extends Controller
 
     public function photo($id)
     {
-        $this->allow('dokter', 'radiologi', 'admin');
+        abort_unless(auth()->user()->can('patients.view'), 403);
         $t = DB::table('tasks')->where('unit', 'radiologi')->find($id);
         abort_unless($t?->photo, 404);
+
+        Audit::record('radiology', 'Lihat foto', $t->id);
 
         return Storage::disk('local')->response($t->photo, null, ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }

@@ -7,8 +7,8 @@
 @endpush
 @section('content')
 @php
-$role=auth()->user()->role;
-$monitor=in_array($role,['admin','superadmin','dokter']);
+$viewer=auth()->user();
+$monitor=!$printing && !$tasks->contains(fn($task)=>\App\Support\Access::writable($task));
 $icons=['perawat'=>'heart-pulse','lab'=>'flask-conical','radiologi'=>'scan-line','farmasi'=>'pill'];
 $tasks=$tasks->sortBy(fn($task)=>array_search($task->unit,array_keys($icons)));
 $birth=\Carbon\Carbon::parse($p->birth)->locale('id');
@@ -19,12 +19,12 @@ $meta=[
     ['building-2','Instansi',$order['inst']],
     ['package','Paket',$order['package']],
     ['stethoscope','Dokter pengirim',$order['doctor']],
-    ['wallet','Biaya',in_array($role,['admin','superadmin'])?'Rp '.number_format($order['price'],0,',','.'):'']
+    ['wallet','Biaya',$viewer->can('registrations.view')?'Rp '.number_format($order['price'],0,',','.'):'']
 ];
 @endphp
 <div id="visit" data-monitor="{{$monitor?1:0}}">
 <div class="row visit-tools">
-<a href="/"><i data-lucide="arrow-left"></i>Kembali ke kunjungan</a>
+<a href="{{\App\Support\Access::landing($viewer)}}"><i data-lucide="arrow-left"></i>Kembali ke kunjungan</a>
 <div class="line">
 @if($history->count())
 <details class="history">
@@ -37,7 +37,7 @@ $meta=[
 </div>
 </details>
 @endif
-@if($monitor)<button onclick="window.print()" title="Cetak semua hasil"><i data-lucide="printer"></i>Cetak / PDF</button>@endif
+@if($canPrint)<a class="btn" href="?print=1" target="_blank" title="Cetak hasil yang diizinkan"><i data-lucide="printer"></i>Cetak / PDF</a>@endif
 </div>
 </div>
 <section class="patient-head">
@@ -82,7 +82,8 @@ $meta=[
 </div>
 @foreach($tasks as $t)
 @php
-$own=$role===$t->unit;
+$module=\App\Support\Access::UNITS[$t->unit];
+$own=!$printing&&($t->status==='Selesai'?$viewer->can($module.'.revise'):\App\Support\Access::writable($t));
 $editable=$own&&$t->status!=='Selesai';
 @endphp
 <section id="task{{$t->id}}" class="exam {{$t->unit}}" data-version="{{$t->version}}">
@@ -98,4 +99,5 @@ $editable=$own&&$t->status!=='Selesai';
 @endforeach
 </div>
 </div>
+@include('print-mode')
 @endsection
