@@ -9,8 +9,9 @@
 @php
 $roles=\App\Http\Controllers\Clinic::ROLES;
 $base=request()->only('view','unit');
-$context=$base+['period'=>$period];
 $directory=request('view')==='patients';
+$context=$directory?$base:($base+['period'=>$period]);
+$hasFilters=request()->anyFilled(['date','type','status','inst','q'])||($directory&&$period!=='all');
 $pharmacy=$unit==='farmasi';
 $cards=[
  ['visits',$unit?'Total Pasien '.$roles[$unit]:'Total Kunjungan','users-round','blue',[]],
@@ -62,7 +63,8 @@ $pct=$total?round(100*$done/$total):0;
 <div class="search"><input type="search" name="q" placeholder="Cari pasien, RM, NIK..." value="{{request('q')}}" aria-label="Cari kunjungan"><i data-lucide="search"></i></div>
 <button class="outline" type="button" id="filter-toggle" aria-controls="options"><i data-lucide="sliders-horizontal"></i>Filter</button>
 </form></div>
-<div id="options" @unless(request()->anyFilled(['date','type','status','inst','q'])) hidden @endunless>
+<div id="options" @unless($hasFilters) hidden @endunless>
+@if($directory)<label>Periode<select form="filters" name="period">@foreach($periods as $k=>$label)<option value="{{$k}}" @selected($period===$k)>{{$label}}</option>@endforeach</select></label>@endif
 <label>Tanggal<input form="filters" type="date" name="date" value="{{request('date')}}"></label>
 @foreach(['inst'=>['Instansi',$institutions->mapWithKeys(fn($i)=>[$i=>$i])],'type'=>['Jenis Kunjungan',['Umum'=>'Umum','MCU'=>'MCU']],'status'=>['Status',['active'=>'Dalam pemeriksaan','complete'=>'Pemeriksaan selesai','pending'=>'Belum dimulai','working'=>'Dalam proses','Draft'=>'Draft','Revisi'=>'Revisi','Belum'=>'Tugas belum dikerjakan','Selesai'=>'Tugas selesai']]] as $name=>[$label,$options])
 <label>{{$label}}<select form="filters" name="{{$name}}"><option value="">Semua</option>@foreach($options as $value=>$text)<option value="{{$value}}" @selected(request($name)===(string)$value)>{{$text}}</option>@endforeach</select></label>

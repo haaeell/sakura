@@ -119,6 +119,25 @@ class ClinicTest extends TestCase
         $this->get('/?view=patients')->assertDontSee('Pasien Dashboard');
     }
 
+    public function test_patient_directory_shows_older_patients_by_default(): void
+    {
+        $this->asRole('admin');
+        $this->post('/daftar', ['name' => 'Pasien Lama', 'birth' => '1990-01-01', 'sex' => 'P', 'type' => 'Umum', 'items' => [1]])->assertRedirect('/kunjungan/1');
+        DB::table('visits')->where('id', 1)->update(['created_at' => today()->subDays(3)]);
+        $this->post('/daftar', ['name' => 'Pasien Hari Ini', 'birth' => '1992-01-01', 'sex' => 'L', 'type' => 'Umum', 'items' => [1]])->assertRedirect('/kunjungan/2');
+
+        $this->get('/?view=patients')
+            ->assertOk()
+            ->assertViewHas('period', 'all')
+            ->assertViewHas('visits', fn ($v) => $v->total() === 2)
+            ->assertSee('Pasien Lama')
+            ->assertSee('Semua waktu');
+        $this->get('/?view=patients&period=day')
+            ->assertViewHas('visits', fn ($v) => $v->total() === 1)
+            ->assertDontSee('Pasien Lama');
+        $this->get('/')->assertViewHas('period', 'day');
+    }
+
     public function test_demo_and_reports()
     {
         Storage::fake('local');

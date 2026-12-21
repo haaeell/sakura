@@ -49,7 +49,7 @@ class Clinic extends Controller
         $q = DB::table('visits as v')->joinSub($aggregate, 'a', 'a.visit_id', 'v.id');
         $institutions = (clone $q)->distinct()->pluck('v.order_data->inst as institution')->filter()->sort();
         $periods = ['all' => 'Semua waktu', 'day' => 'Hari ini', 'week' => 'Minggu ini', 'month' => 'Bulan ini', 'year' => 'Tahun ini'];
-        $period = $r->input('period', 'day');
+        $period = $r->input('period', $r->input('view') === 'patients' ? 'all' : 'day');
         $start = match ($period) {
             'day' => today(), 'week' => today()->startOfWeek(), 'month' => today()->startOfMonth(),
             'year' => today()->startOfYear(), default => null
