@@ -31,7 +31,18 @@ $d=$edit->data??[];
 <?php if($kind==='test'): ?><input id="test-search" type="search" placeholder="Cari pemeriksaan..." aria-label="Cari pemeriksaan"><?php endif; ?></div>
 <table id="catalog">
 <?php if($kind==='test'): ?><thead><tr><th>Pemeriksaan</th><th>Kategori</th><th>Harga</th><th>Rujukan</th><th>Aksi</th></tr></thead><?php endif; ?>
-<?php $__currentLoopData = $rows; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $row): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><tr><td><?php echo e($row->name); ?></td><td><?php echo e($row->data['category']??''); ?> <?php if(isset($row->data['items'])): ?><?php echo e(count($row->data['items'])); ?> parameter <?php endif; ?></td><td><?php echo e(isset($row->data['price'])?'Rp '.number_format($row->data['price'],0,',','.'):''); ?></td><?php if($kind==='test'): ?><td><?php if($row->data['mode']!=='foto'): ?><span class="badge <?php echo e(($row->data['verified']??false)?'Selesai':'Draft'); ?>"><?php echo e(($row->data['verified']??false)?'Terverifikasi':'Belum diverifikasi'); ?></span><?php else: ?> — <?php endif; ?></td><?php endif; ?><td><a href="?kind=<?php echo e($kind); ?>&edit=<?php echo e($row->id); ?>">Edit</a></td></tr><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></table></section>
+<?php $__currentLoopData = $rows; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $row): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><tr><td><?php echo e($row->name); ?></td><td><?php echo e($row->data['category']??''); ?> <?php if(isset($row->data['items'])): ?><?php echo e(count($row->data['items'])); ?> parameter <?php endif; ?></td><td><?php echo e(isset($row->data['price'])?'Rp '.number_format($row->data['price'],0,',','.'):''); ?></td><?php if($kind==='test'): ?><td><?php if($row->data['mode']!=='foto'): ?><span class="badge <?php echo e(($row->data['verified']??false)?'Selesai':'Draft'); ?>"><?php echo e(($row->data['verified']??false)?'Terverifikasi':'Belum diverifikasi'); ?></span>
+<?php
+$l=\App\Support\LabReference::describe($row->data,'L')['label']??'—';
+$female=\App\Support\LabReference::describe($row->data,'P')['label']??'—';
+?>
+<?php if($l==='—' && $female==='—' && !empty($row->data['reference_source']['note'])): ?>
+<small><?php echo e($row->data['reference_source']['note']); ?></small>
+<?php else: ?>
+<small><?php echo e($l===$female?$l:"L $l · P $female"); ?> <?php echo e($row->data['unit']??''); ?></small>
+<?php endif; ?>
+<?php if(isset($row->data['reference_source'])): ?><small><a href="<?php echo e($row->data['reference_source']['url']); ?>" target="_blank" rel="noopener noreferrer"><?php echo e($row->data['reference_source']['title']); ?> ↗</a></small><?php endif; ?>
+<?php else: ?> — <?php endif; ?></td><?php endif; ?><td><a href="?kind=<?php echo e($kind); ?>&edit=<?php echo e($row->id); ?>">Edit</a></td></tr><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></table></section>
 <?php endif; ?>
 <?php if(auth()->user()->role==='superadmin'): ?>
 <section><h2>Tambah pengguna</h2><form method="post" action="/users"><?php echo csrf_field(); ?><div class="grid"><label>Nama<input name="name" required></label><label>Email<input name="email" type="email" required></label><label>Kata sandi<input name="password" type="password" required minlength="12" placeholder="Minimal 12 karakter"></label><label>Peran<select name="role"><?php $__currentLoopData = \App\Http\Controllers\Clinic::ROLES; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $k=>$s): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><option value="<?php echo e($k); ?>"><?php echo e($s); ?></option><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></select></label></div><button>Buat akun</button></form></section>

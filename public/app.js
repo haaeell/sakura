@@ -39,7 +39,7 @@ $(document)
                 drawer();
                 $("#toggle").focus();
             }
-            $("details").prop("open", false);
+            $("details:not(.extra)").prop("open", false);
             $(".global").removeClass("visible");
         }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -48,7 +48,9 @@ $(document)
         }
     })
     .click((e) => {
-        $("details").not($(e.target).closest("details")).prop("open", false);
+        $("details:not(.extra)")
+            .not($(e.target).closest("details"))
+            .prop("open", false);
         if (!$(e.target).closest(".global,#search-toggle").length)
             $(".global").removeClass("visible");
     });

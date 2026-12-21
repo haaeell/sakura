@@ -1,6 +1,10 @@
 <section id="approval">
 <div class="row"><h2>Verifikasi rujukan · <?php echo e($edit->name); ?></h2>
 <span class="badge <?php echo e(($d["verified"]??false)?'Selesai':'Draft'); ?>"><?php echo e(($d["verified"]??false)?'Terverifikasi':'Belum diverifikasi'); ?></span></div>
+<?php if(isset($d['reference_source'])): ?>
+<p>Sumber · <a href="<?php echo e($d['reference_source']['url']); ?>" target="_blank" rel="noopener noreferrer"><?php echo e($d['reference_source']['title']); ?> ↗</a> <?php echo e($d['reference_source']['note']); ?></p>
+<small>Contoh dari literatur. Periksa kesesuaian usia pasien, metode, alat dan satuan sebelum menyetujui.</small>
+<?php endif; ?>
 <div class="grid">
 <?php $__currentLoopData = ['L'=>'Laki-laki','P'=>'Perempuan']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $sex=>$label): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
 <div><small><?php echo e($label); ?></small><strong><?php echo e(\App\Support\LabReference::describe($d,$sex)['label']??'—'); ?> <?php echo e($d['unit']??''); ?></strong></div>

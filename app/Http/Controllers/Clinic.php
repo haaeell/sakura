@@ -225,7 +225,7 @@ class Clinic extends Controller
                 if ($kind === 'test' && $old->name === $name) {
                     $previous = json_decode($old->data, true);
                     $fields = ['mode', 'category', 'unit', 'ref'];
-                    if (($previous['verified'] ?? false) && collect($fields)->every(fn ($key) => ($previous[$key] ?? null) === ($data[$key] ?? null))) {
+                    if (collect($fields)->every(fn ($key) => ($previous[$key] ?? null) === ($data[$key] ?? null))) {
                         $data = ['price' => $data['price']] + $previous;
                     }
                 }
@@ -286,12 +286,26 @@ class Clinic extends Controller
     {
         $this->allow('admin');
         $patients = collect();
+        $query = DB::table('patients')->select('id', 'name', 'birth', 'sex');
         if ($r->filled('find')) {
-            $s = trim($r->string('find'));
-            $patients = DB::table('patients')->where('name', 'like', "%$s%")->orWhere('nik', $s)->orWhere('id', (int) preg_replace('/^RM/i', '', $s))->limit(30)->get();
+            $s = trim($r->validate(['find' => 'string|max:150'])['find']);
+            if (preg_match('/^(?:RM)?(\d+)$/i', $s, $match)) {
+                if (strlen($s) === 16 && ctype_digit($s)) {
+                    $query->where('nik', $s);
+                } else {
+                    $query->where('id', (int) $match[1]);
+                }
+            } else {
+                $query->where('name', 'like', '%'.str_replace(['%', '_'], '', $s).'%');
+            }
+            $patients = $query->orderBy('name')->limit(30)->get();
         }
+        if ($r->expectsJson()) {
+            return response()->json($patients)->header('Cache-Control', 'private, no-store');
+        }
+        $selected = old('patient_id') ? DB::table('patients')->select('id', 'name', 'birth', 'sex')->find((int) old('patient_id')) : null;
 
-        return view('register', ['cat' => $this->catalog(), 'patients' => $patients]);
+        return view('register', ['cat' => $this->catalog(), 'patients' => $patients, 'selectedPatient' => $selected]);
     }
 
     public function store(Request $r)
@@ -320,7 +334,7 @@ class Clinic extends Controller
         foreach ($ids as $id) {
             $test = $cat->get($id);
             abort_unless($test && $test->kind === 'test', 422);
-            $order['tests'][$id] = ['name' => $test->name] + $test->data;
+            $order['tests'][$id] = ['name' => $test->name] + array_diff_key($test->data, ['reference_source' => true]);
             $units[] = $test->data['mode'] === 'foto' ? 'radiologi' : 'lab';
             if ($type === 'Umum') {
                 $order['price'] += $test->data['price'];

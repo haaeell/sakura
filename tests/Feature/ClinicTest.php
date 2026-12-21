@@ -72,7 +72,7 @@ class ClinicTest extends TestCase
             $this->post('/tugas/'.$t->id, $post)->assertForbidden();
         }
         $this->get('/foto/'.$pic)->assertOk();
-        $this->get('/kunjungan/1')->assertOk()->assertSee('Hasil uji')->assertSee('01/01/2026 · 12:30 WIB')->assertSee('4 dari 4 pemeriksaan selesai')->assertSee('Rujukan & indikator',false)->assertDontSee('if(filled(')->assertDontSee('Belum diisi')->assertDontSee('Simpan draft')->assertDontSee('Pemeriksaan belum lengkap');
+        $this->get('/kunjungan/1')->assertOk()->assertSee('Hasil uji')->assertSee('01/01/2026 · 12:30 WIB')->assertSee('4 dari 4 pemeriksaan selesai')->assertSee('Rujukan & indikator', false)->assertDontSee('if(filled(')->assertDontSee('Belum diisi')->assertDontSee('Simpan draft')->assertDontSee('Pemeriksaan belum lengkap');
         $this->asRole('lab');
         $this->get('/foto/'.$pic)->assertForbidden();
         $id = DB::table('tasks')->whereUnit('lab')->value('id');
@@ -192,6 +192,24 @@ class ClinicTest extends TestCase
         $this->assertSame('N', LabReference::flag(LabReference::describe($test, 'P'), 0));
         $this->assertSame('H', LabReference::flag(LabReference::describe($test, 'P'), 7));
         $this->assertNull(LabReference::flag(['label' => 'Simulasi'], 3));
-        $this->assertNull(LabReference::describe($test,'?'));
+        $this->assertNull(LabReference::describe($test, '?'));
+    }
+
+    public function test_reference_import_and_registration_search()
+    {
+        $this->asRole('admin');
+        $catalog = app(Clinic::class)->catalog()->keyBy('name');
+        $this->assertSame('fL', $catalog['MCV']->data['unit']);
+        $this->assertFalse($catalog['MPV']->data['verified']);
+        $this->assertSame(['1', '4', '1', '4'], $catalog['Eosinofil']->data['ref']);
+        $this->assertSame([null, null, null, null], $catalog['LDL Kolesterol']->data['ref']);
+        $this->get('/master?kind=test&edit='.$catalog['MPV']->id)->assertOk()->assertSee('Sysmex XN-10');
+        $this->post('/daftar', ['name' => 'Nama Simulasi', 'nik' => '1111111111111111', 'birth' => '2000-06-01', 'sex' => 'P', 'type' => 'Umum', 'items' => [$catalog['MCV']->id]])->assertRedirect('/kunjungan/1');
+        foreach (['Simulasi', 'RM00001', '1111111111111111'] as $query) {
+            $this->getJson('/daftar?find='.$query)->assertOk()->assertExactJson([['name' => 'Nama Simulasi', 'birth' => '2000-06-01', 'sex' => 'P', 'id' => 1]]);
+        }
+        $this->getJson('/daftar?find=NamaTidakAda')->assertExactJson([]);
+        $this->asRole('lab');
+        $this->getJson('/daftar?find=RM00001')->assertForbidden();
     }
 }

@@ -61,3 +61,9 @@ Buka **Master Data → Pemeriksaan**, cari nama parameter, lalu pilih **Edit**. 
 Setelah klinik menyetujui rujukan, Super Admin dapat mencatat persetujuan di bagian **Verifikasi rujukan** atau mencabutnya. Nama pengguna dan waktu verifikasi tercatat. Perubahan nama, kategori, tipe hasil, satuan, atau nilai rujukan membatalkan verifikasi untuk pendaftaran berikutnya. Perubahan harga saja mempertahankan verifikasi.
 
 Setiap kunjungan memakai salinan rujukan saat pendaftaran. Rujukan yang belum disahkan tidak ditampilkan pada hasil pasien. Untuk hasil angka terverifikasi, L berarti di bawah batas minimum, N di dalam rentang, dan H di atas batas maksimum. Indikator ini hanya membandingkan angka, tanpa interpretasi atau diagnosis otomatis. Rentang saat ini hanya dibedakan berdasarkan jenis kelamin. Jangan gunakan fitur ini untuk parameter yang memerlukan pemilihan rentang berdasarkan usia atau kriteria lain yang belum tersedia.
+
+## Pembaruan referensi demo
+
+`php artisan db:seed --class=ReferenceSeeder` memuat 28 contoh rujukan dan 4 catatan tentang ambang yang memerlukan konteks. DatabaseSeeder juga menjalankan langkah ini untuk instalasi demo baru. Seeder hanya memperbarui parameter bawaan yang masih sesuai dengan data awal dan belum diverifikasi. Harga serta salinan hasil kunjungan lama dipertahankan. Tautan sumber tersedia di tabel Master Pemeriksaan. Kolesterol total, LDL, glukosa 2 jam PP, dan glukosa sewaktu tidak memperoleh batas otomatis dari catatan tersebut.
+
+Pada halaman Pendaftaran, pilih pasien lama secara eksplisit dari hasil pencarian nama, NIK, atau RM. Pilihan layanan tetap tersedia ketika berpindah antara pasien lama dan baru. Untuk layanan Umum, klik tanda × di ringkasan untuk menghapus satu pilihan. Untuk MCU, isi instansi, dokter pengirim, dan paket.

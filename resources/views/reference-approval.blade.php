@@ -1,6 +1,10 @@
 <section id="approval">
 <div class="row"><h2>Verifikasi rujukan · {{$edit->name}}</h2>
 <span class="badge {{($d["verified"]??false)?'Selesai':'Draft'}}">{{($d["verified"]??false)?'Terverifikasi':'Belum diverifikasi'}}</span></div>
+@if(isset($d['reference_source']))
+<p>Sumber · <a href="{{$d['reference_source']['url']}}" target="_blank" rel="noopener noreferrer">{{$d['reference_source']['title']}} ↗</a> {{$d['reference_source']['note']}}</p>
+<small>Contoh dari literatur. Periksa kesesuaian usia pasien, metode, alat dan satuan sebelum menyetujui.</small>
+@endif
 <div class="grid">
 @foreach(['L'=>'Laki-laki','P'=>'Perempuan'] as $sex=>$label)
 <div><small>{{$label}}</small><strong>{{\App\Support\LabReference::describe($d,$sex)['label']??'—'}} {{$d['unit']??''}}</strong></div>

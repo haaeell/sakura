@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
         foreach (json_decode(file_get_contents(__DIR__.'/tests.json'), true) as [$n,$d]) {
             $add('test', $n, $d);
         }
+        $this->call(ReferenceSeeder::class);
         $add('inst', 'LPK Sakura Demo');
         $add('doctor', 'dr. Nara (Demo)');
         $add('rad', 'dr. Dini (Demo)');

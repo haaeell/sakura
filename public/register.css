@@ -1,0 +1,396 @@
+#registration {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+    align-items: start;
+    gap: 22px;
+}
+#registration [hidden] {
+    display: none !important;
+}
+#registration section {
+    padding: 24px;
+}
+#registration em {
+    color: var(--red);
+    font-style: normal;
+}
+.step h2,
+.step b,
+.segments,
+.segments label,
+.choice,
+.summary-patient,
+#picked,
+.receipt dl,
+#matches button,
+#summary li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.step {
+    margin-bottom: 20px;
+}
+.step b {
+    justify-content: center;
+    color: var(--primary);
+    background: var(--soft);
+    border-radius: 10px;
+    width: 31px;
+    height: 31px;
+    font-size: 14px;
+}
+.step h2 {
+    font-size: 17px;
+    letter-spacing: -0.4px;
+}
+.segments {
+    gap: 5px;
+    background: var(--bg);
+    border-radius: 13px;
+    padding: 5px;
+    margin-bottom: 20px;
+}
+.segments button,
+.segments label {
+    position: relative;
+    flex: 1;
+    justify-content: center;
+    min-height: 40px;
+    background: none;
+    color: var(--secondary);
+    cursor: pointer;
+    font-weight: 600;
+    border-radius: 10px;
+    border: 1px solid transparent;
+}
+.segments :is(button:hover, label:hover) {
+    color: var(--primary);
+}
+.segments [aria-pressed="true"],
+.segments label:has(:checked) {
+    color: var(--primary);
+    background: var(--surface);
+    box-shadow: 0 2px 6px #22315c0d;
+    border-color: var(--border);
+}
+.segments input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+}
+.segments label:focus-within {
+    outline: 2px solid var(--primary);
+}
+.pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px 18px;
+}
+#registration input:not([type="checkbox"], [type="radio"]),
+#registration select {
+    border-color: color-mix(in srgb, var(--border) 88%, var(--muted));
+    font-size: 14px;
+}
+#registration input::placeholder {
+    font-size: 13px;
+    color: var(--secondary);
+    opacity: 0.85;
+}
+.extra {
+    padding-top: 16px;
+    margin-top: 20px;
+    border-top: 1px solid var(--border);
+}
+.extra summary {
+    display: flex;
+    color: var(--primary);
+    justify-content: start;
+    flex-wrap: wrap;
+    min-height: 24px;
+}
+.extra summary svg {
+    display: block;
+}
+.extra[open] summary svg {
+    transform: rotate(180deg);
+}
+.extra .pair {
+    margin-top: 14px;
+}
+#return .search,
+#lookup-info,
+#matches {
+    margin-top: 10px;
+}
+#matches:empty {
+    display: none;
+}
+#matches,
+#test-list {
+    max-height: 315px;
+    overflow: auto;
+    scrollbar-width: thin;
+}
+#matches button {
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px;
+    text-align: left;
+    flex-wrap: wrap;
+    background: none;
+    border-bottom: 1px solid var(--border);
+}
+#matches button:hover,
+.choice:hover {
+    background: var(--bg);
+}
+#picked,
+.summary-patient {
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--bg);
+    overflow-wrap: anywhere;
+}
+#picked button {
+    margin-left: auto;
+}
+#picked small,
+.summary-patient small {
+    margin-top: 3px;
+}
+.subheading {
+    font-size: 13px;
+    margin: 0 0 10px;
+}
+.subheading small {
+    color: var(--primary);
+    font-weight: 600;
+}
+.test-filters {
+    gap: 10px;
+    grid-template-columns: 1.5fr 1fr;
+}
+#test-list {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin: 12px 0;
+    padding: 0 10px 10px;
+}
+.category > small {
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    padding: 12px 5px;
+    color: var(--primary);
+    font-weight: 700;
+}
+.category .pair {
+    gap: 4px;
+}
+.choice {
+    padding: 9px 7px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+.choice input[type="checkbox"] {
+    margin: 0;
+    flex-shrink: 0;
+    width: 17px;
+    height: 17px;
+}
+.choice:has(:checked) {
+    color: var(--primary);
+    background: var(--soft);
+}
+.addon {
+    margin-top: 8px;
+    border: 1px solid var(--border);
+    padding: 12px;
+}
+#mcu {
+    margin-bottom: 18px;
+}
+.receipt {
+    position: sticky;
+    top: calc(var(--bar) + 18px);
+    max-height: calc(100dvh - var(--bar) - 36px);
+    overflow: auto;
+    scrollbar-width: thin;
+}
+.receipt dl {
+    align-items: start;
+    justify-content: space-between;
+    font-size: 13px;
+    margin: 15px 0;
+}
+.receipt dd {
+    font-weight: 700;
+    color: var(--heading);
+    text-align: right;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.receipt dt {
+    flex-shrink: 0;
+}
+.receipt .subheading,
+.cost {
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    margin-top: 18px;
+}
+#summary {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-height: 24vh;
+    overflow: auto;
+    scrollbar-width: thin;
+}
+#summary li {
+    font-size: 13px;
+    justify-content: space-between;
+    padding: 5px 0;
+    overflow-wrap: anywhere;
+}
+#summary .pending {
+    font-size: 12px;
+    color: var(--secondary);
+}
+#summary button {
+    width: 24px;
+    height: 24px;
+    font-size: 20px;
+}
+#extras:not(:empty) {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--primary);
+}
+.cost strong {
+    font-size: 21px;
+    color: var(--primary);
+}
+#save-visit {
+    width: 100%;
+    margin-top: 10px;
+}
+#save-visit:disabled {
+    opacity: 1;
+    background: var(--soft);
+    color: var(--primary);
+    cursor: not-allowed;
+}
+#checklist {
+    text-align: center;
+}
+@media (max-width: 1250px) {
+    #registration {
+        gap: 16px;
+    }
+    #registration section {
+        padding: 18px;
+    }
+}
+@media (max-width: 900px) {
+    #registration {
+        display: block;
+    }
+    .receipt {
+        position: static;
+        max-height: none;
+    }
+    #summary {
+        max-height: none;
+    }
+}
+@media (max-width: 580px) {
+    #registration section {
+        padding: 16px;
+    }
+    #registration .pair {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+    #registration .category .pair {
+        gap: 4px;
+    }
+    #registration .segments button {
+        padding: 0 5px;
+    }
+    #registration .step h2 {
+        font-size: 16px;
+    }
+    #registration .step > small,
+    .extra summary small {
+        font-size: 11px;
+    }
+    #registration .step {
+        gap: 6px;
+    }
+    #picked {
+        flex-wrap: wrap;
+    }
+    #picked button {
+        margin: 0;
+    }
+    #registration .choice {
+        min-height: 42px;
+    }
+}
+#registration em {
+    display: inline;
+}
+#registration label em:not(:first-child) {
+    font-size: 12px;
+}
+#registration .step > small {
+    white-space: nowrap;
+}
+@media (min-width: 901px) {
+    .receipt {
+        display: flex;
+        flex-direction: column;
+    }
+    .receipt > * {
+        flex-shrink: 0;
+    }
+    .receipt #summary {
+        flex: 0 1 auto;
+        min-height: 42px;
+    }
+    .receipt .cost {
+        margin-bottom: 6px;
+    }
+    .receipt dl {
+        margin: 11px 0 0;
+    }
+    .receipt .subheading {
+        margin-top: 14px;
+        padding-top: 14px;
+    }
+    .receipt .summary-patient {
+        padding: 12px;
+    }
+    #registration .receipt {
+        padding: 20px;
+    }
+}
+#registration input:user-invalid {
+    border-color: var(--red);
+}
+#registration .input-error {
+    display: block;
+    margin-top: 5px;
+    font-size: 12px;
+}
+#registration #picked > div {
+    min-width: 0;
+    flex: 1;
+}
+#registration .extra summary:focus-visible {
+    outline: 2px solid var(--primary);
+}

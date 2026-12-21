@@ -32,7 +32,18 @@ $d=$edit->data??[];
 @if($kind==='test')<input id="test-search" type="search" placeholder="Cari pemeriksaan..." aria-label="Cari pemeriksaan">@endif</div>
 <table id="catalog">
 @if($kind==='test')<thead><tr><th>Pemeriksaan</th><th>Kategori</th><th>Harga</th><th>Rujukan</th><th>Aksi</th></tr></thead>@endif
-@foreach($rows as $row)<tr><td>{{$row->name}}</td><td>{{$row->data['category']??''}} @if(isset($row->data['items'])){{count($row->data['items'])}} parameter @endif</td><td>{{isset($row->data['price'])?'Rp '.number_format($row->data['price'],0,',','.'):''}}</td>@if($kind==='test')<td>@if($row->data['mode']!=='foto')<span class="badge {{($row->data['verified']??false)?'Selesai':'Draft'}}">{{($row->data['verified']??false)?'Terverifikasi':'Belum diverifikasi'}}</span>@else — @endif</td>@endif<td><a href="?kind={{$kind}}&edit={{$row->id}}">Edit</a></td></tr>@endforeach</table></section>
+@foreach($rows as $row)<tr><td>{{$row->name}}</td><td>{{$row->data['category']??''}} @if(isset($row->data['items'])){{count($row->data['items'])}} parameter @endif</td><td>{{isset($row->data['price'])?'Rp '.number_format($row->data['price'],0,',','.'):''}}</td>@if($kind==='test')<td>@if($row->data['mode']!=='foto')<span class="badge {{($row->data['verified']??false)?'Selesai':'Draft'}}">{{($row->data['verified']??false)?'Terverifikasi':'Belum diverifikasi'}}</span>
+@php
+$l=\App\Support\LabReference::describe($row->data,'L')['label']??'—';
+$female=\App\Support\LabReference::describe($row->data,'P')['label']??'—';
+@endphp
+@if($l==='—' && $female==='—' && !empty($row->data['reference_source']['note']))
+<small>{{$row->data['reference_source']['note']}}</small>
+@else
+<small>{{$l===$female?$l:"L $l · P $female"}} {{$row->data['unit']??''}}</small>
+@endif
+@if(isset($row->data['reference_source']))<small><a href="{{$row->data['reference_source']['url']}}" target="_blank" rel="noopener noreferrer">{{$row->data['reference_source']['title']}} ↗</a></small>@endif
+@else — @endif</td>@endif<td><a href="?kind={{$kind}}&edit={{$row->id}}">Edit</a></td></tr>@endforeach</table></section>
 @endunless
 @if(auth()->user()->role==='superadmin')
 <section><h2>Tambah pengguna</h2><form method="post" action="/users">@csrf<div class="grid"><label>Nama<input name="name" required></label><label>Email<input name="email" type="email" required></label><label>Kata sandi<input name="password" type="password" required minlength="12" placeholder="Minimal 12 karakter"></label><label>Peran<select name="role">@foreach(\App\Http\Controllers\Clinic::ROLES as $k=>$s)<option value="{{$k}}">{{$s}}</option>@endforeach</select></label></div><button>Buat akun</button></form></section>
