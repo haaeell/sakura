@@ -13,8 +13,8 @@ class DemoSeeder extends Seeder
 
     public function run(): void
     {
-        if (! app()->environment('local', 'testing')) {
-            throw new \RuntimeException('Data demo hanya boleh dipasang di lingkungan lokal atau pengujian.');
+        if (! app()->environment('local', 'testing', 'staging')) {
+            throw new \RuntimeException('Data demo hanya boleh dipasang di lingkungan lokal, pengujian, atau staging.');
         }
         if (DB::table('patients')->where('profile->demo', self::MARKER)->exists()) {
             $this->command?->info('Data demo Sakura sudah tersedia.');

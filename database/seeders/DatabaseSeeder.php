@@ -11,11 +11,15 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        if (! app()->environment('local', 'testing')) {
-            throw new \RuntimeException('Seeder hanya untuk demo lokal.');
+        if (! app()->environment('local', 'testing', 'staging')) {
+            throw new \RuntimeException('Seeder hanya untuk demo lokal atau staging.');
         }
-        $password = env('DEMO_PASSWORD', 'password');
-        if ($password !== 'password' && strlen($password) < 12) {
+        $staging = app()->environment('staging');
+        $password = $staging ? config('staging.demo_password') : env('DEMO_PASSWORD', 'password');
+        if ($staging && (! is_string($password) || strlen($password) < 12)) {
+            throw new \RuntimeException('Isi DEMO_PASSWORD minimal 12 karakter untuk staging.');
+        }
+        if (! $staging && (! is_string($password) || ($password !== 'password' && strlen($password) < 12))) {
             throw new \RuntimeException('Gunakan kata sandi demo bawaan atau isi DEMO_PASSWORD minimal 12 karakter.');
         }
         foreach (Clinic::ROLES as $role => $name) {

@@ -9,8 +9,8 @@ class ReferenceSeeder extends Seeder
 {
     public function run(): void
     {
-        if (! app()->environment('local', 'testing')) {
-            throw new \RuntimeException('Rujukan contoh hanya untuk instalasi demo.');
+        if (! app()->environment('local', 'testing', 'staging')) {
+            throw new \RuntimeException('Rujukan contoh hanya untuk instalasi demo lokal atau staging.');
         }
         $base = collect(json_decode(file_get_contents(__DIR__.'/tests.json'), true))->mapWithKeys(fn ($row) => [$row[0] => $row[1]]);
         $sources = [

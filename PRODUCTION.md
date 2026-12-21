@@ -30,6 +30,21 @@ php artisan optimize
 
 Perintah `sakura:init-admin` hanya bekerja ketika belum ada pengguna. Kata sandi dimasukkan melalui prompt tersembunyi dan tidak ditulis ke shell history. Perintah ini membuat role serta satu akun Super Admin tanpa akun atau pasien demo. Katalog dan nilai rujukan medis harus diisi dan disahkan oleh klinik sebelum dipakai.
 
+## Data presentasi di staging
+
+Untuk server presentasi, gunakan database staging tersendiri. Salin template `.env.production.example`, lalu atur `APP_ENV=staging`, `APP_URL` ke domain staging, dan tambahkan `DEMO_PASSWORD` unik minimal 12 karakter. Staging tetap memakai `APP_DEBUG=false`, HTTPS, dan cookie aman. Setelah migrasi, jalankan **satu seeder**:
+
+```sh
+php artisan optimize:clear
+php artisan migrate --force
+php artisan db:seed --class=StagingSeeder --force
+php artisan optimize
+```
+
+`StagingSeeder` mengisi role, akun demo `*@sakura.test`, katalog, rujukan contoh, 128 pasien fiktif, dan 611 kunjungan. Semua akun demo memakai `DEMO_PASSWORD` dari `.env`. Jangan jalankan `sakura:init-admin` bila akun demo sudah cukup; akun Super Admin demo sudah tersedia. Seeder dapat dijalankan ulang tanpa menggandakan data demo. Pada pemasangan pertama, seeder menolak database yang sudah berisi pasien atau kunjungan. `APP_ENV=production` menolak seeder ini.
+
+Batasi akses situs staging melalui pengaturan hosting agar akun presentasi tidak tersedia untuk publik umum. Jangan masukkan data pasien nyata ke database staging.
+
 ## Pembaruan
 
 Cadangkan database dan berkas privat sebelum pembaruan. Jalankan instalasi dependensi, migrasi, lalu bangun ulang cache setelah kode dan `.env` terbaru terpasang:
