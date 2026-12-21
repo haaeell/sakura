@@ -103,8 +103,13 @@ class Clinic extends Controller
         }
         $visits = $q->orderByDesc('v.id')->paginate(10)->withQueryString();
         $tasks = $scope->whereIn('visit_id', $visits->pluck('id'))->get()->groupBy('visit_id');
+        $sexes = DB::table('patients')->whereIn('id', $visits->pluck('patient_id'))->pluck('sex', 'id');
         foreach ($visits as $visit) {
             $visit->order = json_decode($visit->order_data, true);
+            $lab = collect($tasks[$visit->id] ?? [])->firstWhere('unit', 'lab');
+            $visit->abnormal = $lab
+                ? LabReference::findings($visit->order['tests'] ?? [], json_decode($lab->results ?? '{}', true), (string) ($sexes[$visit->patient_id] ?? ''))
+                : [];
             if ($unit) {
                 $task = $tasks[$visit->id]->first();
                 $fields = collect($this->fields($unit, $visit->order))->collapse()->filter(fn ($f) => $f[2] ?? false);
@@ -404,6 +409,9 @@ class Clinic extends Controller
             $t->fields = $this->fields($t->unit, $order);
             $t->data = json_decode($t->results ?? '{}', true);
             $t->writer = DB::table('users')->where('id', $t->author)->value('name');
+            $t->abnormal = $t->unit === 'lab'
+                ? LabReference::findings($order['tests'] ?? [], $t->data, $p->sex)
+                : [];
         }
         $cat = $this->catalog();
         $history = $user->canAny(['doctor.history', 'patients.history']) ? DB::table('visits')->whereIn('id', DB::table('tasks')->whereIn('unit', $allowed)->select('visit_id'))->where('patient_id', $p->id)->where('id', '<>', $id)->orderByDesc('id')->get() : collect();
@@ -459,7 +467,7 @@ class Clinic extends Controller
             $photo = $values['photo']->store('rontgen', 'local');
             abort_unless($photo, 500);
         }
-        DB::transaction(function () use ($r, $t, $data, $photo, $status) {
+        DB::transaction(function () use ($r, $t, $data, $photo, $status, $order) {
             $ok = DB::table('tasks')->where('id', $t->id)->where('version', $r->integer('version'))->update(['status' => $status, 'results' => json_encode($data), 'author' => Auth::id(), 'updated_at' => now(), 'photo' => $photo, 'version' => $t->version + 1]);
             abort_unless($ok, 409, 'Data sudah diperbarui. Muat ulang halaman.');
             DB::table('task_versions')->insert(['task_id' => $t->id, 'version' => $t->version + 1, 'author' => Auth::id(), 'results' => json_encode($data), 'photo' => $photo, 'status' => $status, 'created_at' => now()]);
@@ -468,6 +476,14 @@ class Clinic extends Controller
             }, $t->id, ['before' => [$t->status, $t->version], 'after' => [$status, $t->version + 1]]);
             if ($photo !== $t->photo) {
                 Audit::record('radiology', 'Unggah foto', $t->id);
+            }
+            if ($t->unit === 'lab' && $status === 'Selesai') {
+                $sex = DB::table('visits')->join('patients', 'patients.id', 'visits.patient_id')->where('visits.id', $t->visit_id)->value('sex');
+                $findings = LabReference::findings($order['tests'] ?? [], $data, (string) $sex);
+                if ($findings) {
+                    $summary = array_map(fn ($f) => $f['name'].': '.$f['value'].' '.$f['unit'].' ('.$f['flag'].' · '.$f['label'].')', $findings);
+                    Audit::record('laboratory', 'Hasil lab di luar rujukan', $t->id, ['after' => implode('; ', $summary)]);
+                }
             }
         });
 

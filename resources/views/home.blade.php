@@ -91,7 +91,7 @@ $pct=round(100*($unit?$v->filled/max(1,$v->required):$v->done/$v->total));
 @if($unit==='radiologi')<td>{{$group[$unit]->photo?'Diunggah':'Belum'}}</td>@endif
 <td><x-badge :status="$group[$unit]->status"/></td><td>{{$v->filled}}/{{$v->required}}</td>
 @else
-@foreach(['perawat','lab','radiologi'] as $key)<td><x-badge :status="$group[$key]->status??null"/></td>@endforeach
+@foreach(['perawat','lab','radiologi'] as $key)<td><x-badge :status="$group[$key]->status??null"/>@if($key==='lab' && !empty($v->abnormal))<small class="warn-flag" title="Ada hasil lab di luar rujukan"><i data-lucide="triangle-alert"></i>{{count($v->abnormal)}} di luar rujukan</small>@endif</td>@endforeach
 @endif
 <td>{{$pct}}%<div class="track"><div style="--pct:{{$pct}}%"></div></div></td>
 <td><a class="icon detail" title="Detail kunjungan" href="/kunjungan/{{$v->id}}{{$unit?'#task'.$group[$unit]->id:''}}"><i data-lucide="arrow-up-right"></i></a></td></tr>

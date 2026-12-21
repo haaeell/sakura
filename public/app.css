@@ -547,6 +547,18 @@ aside {
 .warn {
     --tone: var(--red);
 }
+.warn-flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
+    color: var(--red);
+    font-weight: 700;
+}
+.warn-flag .lucide {
+    width: 13px;
+    height: 13px;
+}
 aside {
     display: block;
     padding: 14px;

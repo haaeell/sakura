@@ -18,6 +18,20 @@
     </div>
 </div>
 @endif
+@if($t->unit==='lab' && !empty($t->abnormal))
+<aside class="warn abnormal">
+    <i data-lucide="triangle-alert"></i>
+    <div>
+        <strong>Hasil di luar rujukan</strong>
+        <p>Informasikan ke dokter pemeriksa.</p>
+        <ul>
+        @foreach($t->abnormal as $f)
+            <li><strong>{{$f['name']}}</strong>: {{$f['value']}} {{$f['unit']}} <span class="badge {{$f['flag']==='H'?'Revisi':'Draft'}}">{{$f['flag']}} · {{$f['label']}}</span> <small>(rujukan {{$f['ref']}} {{$f['unit']}})</small></li>
+        @endforeach
+        </ul>
+    </div>
+</aside>
+@endif
 @php
 $groups=$t->fields;
 if (!$editable && $t->unit==='perawat') {

@@ -177,9 +177,11 @@ class ClinicTest extends TestCase
         $this->asRole('lab');
         $this->get('/kunjungan/1')->assertDontSee('data-low=', false);
         $this->get('/kunjungan/2')->assertSee('data-low="2.5"', false);
-        $this->post('/tugas/2', ['version' => 0, 'status' => 'Selesai', 'd' => ['p'.$id => '2']])->assertSessionHasNoErrors();
+        $this->post('/tugas/2', ['version' => 0, 'status' => 'Selesai', 'd' => ['p'.$id => '7']])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('events', ['action' => 'Hasil lab di luar rujukan', 'subject' => 2]);
         $this->asRole('dokter');
-        $this->get('/kunjungan/2')->assertSee('L · Rendah')->assertDontSee('Simpan draft');
+        $this->get('/kunjungan/2')->assertSee('H · Tinggi')->assertSee('Informasikan ke dokter pemeriksa')->assertSee('Parameter simulasi</strong>: 7 demo <span class="badge Revisi">H · Tinggi', false)->assertDontSee('Simpan draft');
+        $this->get('/?view=doctor')->assertOk()->assertSee('1 di luar rujukan');
     }
 
     public function test_lab_flags_for_inclusive_and_single_limits()
@@ -194,6 +196,14 @@ class ClinicTest extends TestCase
         $this->assertSame('H', LabReference::flag(LabReference::describe($test, 'P'), 7));
         $this->assertNull(LabReference::flag(['label' => 'Simulasi'], 3));
         $this->assertNull(LabReference::describe($test, '?'));
+        $tests = [7 => ['name' => 'Simulasi', 'mode' => 'angka', 'verified' => true, 'ref' => ['0', '5', null, '6'], 'unit' => 'mg/dL']];
+        $this->assertSame([], LabReference::findings($tests, [], 'L'));
+        $this->assertSame([], LabReference::findings($tests, ['p7' => '3'], 'L'));
+        $high = LabReference::findings($tests, ['p7' => '7'], 'L');
+        $this->assertSame('H', $high[0]['flag']);
+        $low = LabReference::findings($tests, ['p7' => '-1'], 'L');
+        $this->assertSame('L', $low[0]['flag']);
+        $this->assertSame([], LabReference::findings([7 => ['name' => 'Simulasi', 'mode' => 'angka', 'ref' => ['0', '5', null, '6']]], ['p7' => '7'], 'L'));
     }
 
     public function test_reference_import_and_registration_search()

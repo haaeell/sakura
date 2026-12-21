@@ -145,6 +145,20 @@
 #provisional aside {
     margin: 0 0 15px;
 }
+.abnormal {
+    margin: 0 0 18px;
+    align-items: flex-start;
+}
+.abnormal ul {
+    margin: 8px 0 0;
+    padding-left: 18px;
+}
+.abnormal li + li {
+    margin-top: 6px;
+}
+.abnormal .badge {
+    margin: 0 4px;
+}
 .exam-heading {
     gap: 12px;
     border-bottom: 1px solid var(--border);

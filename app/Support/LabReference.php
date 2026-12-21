@@ -78,4 +78,33 @@ final class LabReference
 
         return 'N';
     }
+
+    public static function findings(array $tests, array $results, string $sex): array
+    {
+        $findings = [];
+        foreach ($tests as $id => $test) {
+            if (($test['mode'] ?? '') !== 'angka' || ! ($test['verified'] ?? false)) {
+                continue;
+            }
+            $range = self::describe($test, $sex);
+            if (! $range) {
+                continue;
+            }
+            $value = $results['p'.$id] ?? null;
+            $flag = self::flag($range, $value);
+            if (! in_array($flag, ['L', 'H'], true)) {
+                continue;
+            }
+            $findings[] = [
+                'name' => $test['name'] ?? (string) $id,
+                'value' => $value,
+                'unit' => $test['unit'] ?? '',
+                'ref' => $range['label'] ?? '',
+                'flag' => $flag,
+                'label' => self::LABELS[$flag],
+            ];
+        }
+
+        return $findings;
+    }
 }
