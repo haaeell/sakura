@@ -1,0 +1,24 @@
+<IfModule mod_negotiation.c>
+    Options -MultiViews -Indexes
+</IfModule>
+
+RewriteEngine On
+
+# Never expose Laravel source, configuration, dependencies, or hidden files.
+RewriteRule (^|/)\. - [F]
+RewriteRule ^(?:app|bootstrap|config|database|node_modules|public|resources|routes|storage|tests|vendor)(?:/|$) - [F,NC]
+
+# Keep the Authorization and CSRF headers available to PHP.
+RewriteCond %{HTTP:Authorization} .
+RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteCond %{HTTP:x-xsrf-token} .
+RewriteRule ^ - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+RewriteRule ^index\.php$ - [END]
+
+# Serve only known static file types from public/ at their normal URLs.
+RewriteCond %{DOCUMENT_ROOT}/public/$1 -f
+RewriteRule ^(.+\.(?:css|js|png|jpe?g|gif|svg|ico|webp|avif|woff2?|ttf|txt|pdf|map))$ public/$1 [END,NC]
+
+# Everything else is handled by Laravel, including 404 responses.
+RewriteRule ^ index.php [END]

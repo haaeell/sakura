@@ -2,6 +2,8 @@
 
 Aplikasi demo lokal Laravel 12, Blade, jQuery dan SQLite. Gunakan data fiktif. Zona waktu Asia/Jakarta.
 
+Untuk instalasi Apache dengan konfigurasi produksi dan akun admin pertama, lihat [PRODUCTION.md](PRODUCTION.md). Langkah demo di bawah ini hanya untuk lingkungan lokal.
+
 ## Menjalankan di macOS atau Linux
 
 Pasang PHP 8.2.30 atau versi 8.3/8.4 terbaru dengan PDO SQLite, SQLite3, mbstring, XML, DOM, fileinfo dan ekstensi standar Laravel. Gunakan Composer 2 untuk menginstal ulang dependensi atau menjalankan pengujian jika vendor belum lengkap. Tidak perlu npm.
