@@ -6,6 +6,18 @@
 <?php if($t->photo): ?><a href="/foto/<?php echo e($t->id); ?>" target="_blank"><img src="/foto/<?php echo e($t->id); ?>" alt="Buka foto ukuran penuh"></a><?php endif; ?>
 <?php if($editable && $viewer->can('radiology.upload')): ?><label>Foto rontgen · PNG atau JPG, maks. 8 MB<input name="photo" type="file" accept="image/png,image/jpeg"></label><p>Gunakan **teks** untuk huruf tebal.</p><?php endif; ?>
 <?php endif; ?>
+<?php if($t->unit==='lab' && !$printing && $viewer->can('laboratory.view')): ?>
+<div class="lab-tools no-print">
+    <div class="lab-tools-copy">
+        <strong><i data-lucide="scan-line" aria-hidden="true"></i>Barcode spesimen</strong>
+        <small>Cetak label tabung, lalu scan untuk membuka kunjungan ini.</small>
+    </div>
+    <div class="line">
+        <a class="soft" href="/kunjungan/<?php echo e($v->id); ?>/barcode-lab" target="_blank"><i data-lucide="printer" aria-hidden="true"></i>Cetak barcode</a>
+        <a class="soft" href="/scan-lab"><i data-lucide="scan-line" aria-hidden="true"></i>Scan</a>
+    </div>
+</div>
+<?php endif; ?>
 <?php
 $groups=$t->fields;
 if (!$editable && $t->unit==='perawat') {

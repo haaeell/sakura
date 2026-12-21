@@ -486,3 +486,10 @@
         display: none;
     }
 }
+
+.lab-tools{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:4px 0 18px;padding:16px 18px;background:color-mix(in srgb,var(--soft) 45%,var(--surface));border:1px solid var(--border);border-radius:14px;flex-wrap:wrap}
+.lab-tools-copy strong{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--heading)}
+.lab-tools-copy strong .lucide{width:18px;height:18px;color:var(--primary)}
+.lab-tools-copy small{display:block;margin-top:4px;color:var(--secondary);font-size:12px;line-height:1.5}
+.lab-tools .line{gap:8px;flex-wrap:wrap}
+.lab-tools .soft{min-height:40px}

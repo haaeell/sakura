@@ -23,6 +23,9 @@ Route::middleware(['auth', ActiveAccount::class])->group(function () {
         Route::post('/master/{id}/rujukan', 'verifyReference')->whereNumber('id')->can('examinations.verify');
         Route::post('/master', 'saveMaster');
         Route::get('/kunjungan/{id}', 'show')->can('patients.view');
+        Route::get('/kunjungan/{id}/barcode-lab', 'labBarcode')->whereNumber('id')->can('laboratory.view');
+        Route::get('/scan-lab', 'scanLab')->can('laboratory.view');
+        Route::get('/scan-lab/cari', 'scanLabFind')->can('laboratory.view');
         Route::post('/tugas/{id}', 'save')->can('patients.view');
         Route::get('/foto/{id}', 'photo')->can('radiology.view');
     });

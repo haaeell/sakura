@@ -9,6 +9,7 @@ if ($user->can('dashboard.view')&&$user->can('patients.view')){
     }
     if($user->can('doctor.view')&&$user->can('doctor.monitoring'))$groups['Pemeriksaan'][]=['Monitoring Dokter','stethoscope','/?view=doctor'];
 }
+if($user->can('laboratory.view'))$groups['Pemeriksaan'][]=['Scan Lab','scan-line','/scan-lab'];
 if($user->can('reports.view'))$groups['Manajemen'][]=['Laporan','chart-no-axes-combined','/laporan'];
 foreach(['users'=>['Pengguna','users','/users'],'roles'=>['Role & Permission','shield-check','/roles'],'activity-logs'=>['Log Aktivitas','scroll-text','/activity']] as $key=>$link){
     if($user->can($key.'.view'))$groups['Manajemen Akses'][]=$link;

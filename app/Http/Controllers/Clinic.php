@@ -49,7 +49,7 @@ class Clinic extends Controller
         $q = DB::table('visits as v')->joinSub($aggregate, 'a', 'a.visit_id', 'v.id');
         $institutions = (clone $q)->distinct()->pluck('v.order_data->inst as institution')->filter()->sort();
         $periods = ['all' => 'Semua waktu', 'day' => 'Hari ini', 'week' => 'Minggu ini', 'month' => 'Bulan ini', 'year' => 'Tahun ini'];
-        $period = $r->input('period', 'all');
+        $period = $r->input('period', 'day');
         $start = match ($period) {
             'day' => today(), 'week' => today()->startOfWeek(), 'month' => today()->startOfMonth(),
             'year' => today()->startOfYear(), default => null
@@ -483,5 +483,49 @@ class Clinic extends Controller
         Audit::record('radiology', 'Lihat foto', $t->id);
 
         return Storage::disk('local')->response($t->photo, null, ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+    }
+
+    public function labBarcode(Request $r, $id)
+    {
+        abort_unless($r->user()->can('laboratory.view'), 403);
+        $v = DB::table('visits')->find($id);
+        abort_unless($v, 404);
+        $task = DB::table('tasks')->where(['visit_id' => $id, 'unit' => 'lab'])->first();
+        abort_unless($task, 404);
+        $p = DB::table('patients')->find($v->patient_id);
+        $order = json_decode($v->order_data, true);
+        $tests = collect($order['tests'] ?? [])->filter(fn ($t) => ($t['mode'] ?? '') !== 'foto')->pluck('name')->values();
+        $copies = max(1, min(24, (int) $r->input('copies', 1)));
+        $code = self::code($v);
+        Audit::record('laboratory', 'Cetak barcode lab', $v->id);
+
+        return view('lab.barcode', compact('v', 'p', 'order', 'task', 'tests', 'copies', 'code'));
+    }
+
+    public function scanLab(Request $r)
+    {
+        abort_unless($r->user()->can('laboratory.view'), 403);
+
+        return view('lab.scan', ['code' => trim((string) $r->query('code', ''))]);
+    }
+
+    public function scanLabFind(Request $r)
+    {
+        abort_unless($r->user()->can('laboratory.view'), 403);
+        $code = strtoupper(trim($r->validate(['code' => 'required|string|max:40'])['code']));
+        $id = null;
+        if (preg_match('/^KSI\d{4}(\d+)$/', $code, $m)) {
+            $id = (int) $m[1];
+        } elseif (ctype_digit($code)) {
+            $id = (int) $code;
+        }
+        $v = $id ? DB::table('visits')->find($id) : null;
+        $task = $v ? DB::table('tasks')->where(['visit_id' => $v->id, 'unit' => 'lab'])->first() : null;
+        if (! $v || ! $task) {
+            return redirect('/scan-lab?code='.urlencode($code))->withErrors(['code' => 'Barcode tidak ditemukan atau kunjungan ini tidak memiliki tugas laboratorium.']);
+        }
+        Audit::record('laboratory', 'Scan barcode lab', $v->id);
+
+        return redirect('/kunjungan/'.$v->id.'#task'.$task->id)->with('ok', 'Kunjungan laboratorium ditemukan.');
     }
 }
