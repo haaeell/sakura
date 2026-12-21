@@ -2,9 +2,9 @@
 <input type="hidden" name="task_id" value="<?php echo e($t->id); ?>">
 <input type="hidden" name="version" value="<?php echo e($t->version); ?>">
 <?php if($t->unit==='radiologi'): ?>
-<strong>RAD<?php echo e(date('y',strtotime($v->created_at))); ?> <?php echo e(sprintf('%05d',$t->id)); ?> · <?php echo e(collect($order['tests'])->where('mode','foto')->pluck('name')->join(', ')); ?></strong>
+<strong>RAD<?php echo e(date('y',strtotime($v->created_at))); ?> <?php echo e(sprintf('%05d',$t->id)); ?> · <?php echo e(collect($order['tests'])->filter(fn($test)=>\App\Support\SamplePlan::department($test)==='radiologi')->pluck('name')->join(', ')); ?></strong>
 <?php if($t->photo): ?><a href="/foto/<?php echo e($t->id); ?>" target="_blank"><img src="/foto/<?php echo e($t->id); ?>" alt="Buka foto ukuran penuh"></a><?php endif; ?>
-<?php if($editable && $viewer->can('radiology.upload')): ?><label>Foto rontgen · PNG atau JPG, maks. 8 MB<input name="photo" type="file" accept="image/png,image/jpeg"></label><p>Gunakan **teks** untuk huruf tebal.</p><?php endif; ?>
+<?php if($editable && $viewer->can('radiology.upload') && collect($order['tests'])->contains(fn($test)=>\App\Support\SamplePlan::department($test)==='radiologi' && $test['mode']==='foto')): ?><label>Foto rontgen · PNG atau JPG, maks. 8 MB<input name="photo" type="file" accept="image/png,image/jpeg"></label><p>Gunakan **teks** untuk huruf tebal.</p><?php endif; ?>
 <?php endif; ?>
 <?php if($t->unit==='lab' && !$printing && $viewer->can('laboratory.view')): ?>
 <div class="lab-tools no-print">
@@ -71,6 +71,8 @@ if (!$editable && $t->unit==='perawat') {
 <?php $component = $__componentOriginal8b6b15b93433fc5b472edba648369c25; ?>
 <?php unset($__componentOriginal8b6b15b93433fc5b472edba648369c25); ?>
 <?php endif; ?>
+<?php elseif($f[1]==='select'): ?>
+<select id="field-<?php echo e($t->id); ?>-<?php echo e($k); ?>" name="d[<?php echo e($k); ?>]"><option value="">Pilih hasil</option><?php $__currentLoopData = $f[3]; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $option): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><option value="<?php echo e($option); ?>" <?php if($val===$option): echo 'selected'; endif; ?>><?php echo e($option); ?></option><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></select>
 <?php elseif(in_array($f[1],['rad','doctor'])): ?>
 <select id="field-<?php echo e($t->id); ?>-<?php echo e($k); ?>" name="d[<?php echo e($k); ?>]"><option value="">Pilih</option><?php $__currentLoopData = $f[1]==='choice'?['Tidak','Ya']:$cat->where('kind',$f[1])->pluck('name'); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $opt): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><option <?php if($val===$opt): echo 'selected'; endif; ?>><?php echo e($opt); ?></option><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></select>
 <?php else: ?><input type="<?php echo e($f[1]); ?>" id="field-<?php echo e($t->id); ?>-<?php echo e($k); ?>" name="d[<?php echo e($k); ?>]" value="<?php echo e($val); ?>" <?php if($f[1]==='number'): ?> step="any" <?php endif; ?>>

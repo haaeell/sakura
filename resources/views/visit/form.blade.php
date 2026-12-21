@@ -2,9 +2,9 @@
 <input type="hidden" name="task_id" value="{{$t->id}}">
 <input type="hidden" name="version" value="{{$t->version}}">
 @if($t->unit==='radiologi')
-<strong>RAD{{date('y',strtotime($v->created_at))}} {{sprintf('%05d',$t->id)}} · {{collect($order['tests'])->where('mode','foto')->pluck('name')->join(', ')}}</strong>
+<strong>RAD{{date('y',strtotime($v->created_at))}} {{sprintf('%05d',$t->id)}} · {{collect($order['tests'])->filter(fn($test)=>\App\Support\SamplePlan::department($test)==='radiologi')->pluck('name')->join(', ')}}</strong>
 @if($t->photo)<a href="/foto/{{$t->id}}" target="_blank"><img src="/foto/{{$t->id}}" alt="Buka foto ukuran penuh"></a>@endif
-@if($editable && $viewer->can('radiology.upload'))<label>Foto rontgen · PNG atau JPG, maks. 8 MB<input name="photo" type="file" accept="image/png,image/jpeg"></label><p>Gunakan **teks** untuk huruf tebal.</p>@endif
+@if($editable && $viewer->can('radiology.upload') && collect($order['tests'])->contains(fn($test)=>\App\Support\SamplePlan::department($test)==='radiologi' && $test['mode']==='foto'))<label>Foto rontgen · PNG atau JPG, maks. 8 MB<input name="photo" type="file" accept="image/png,image/jpeg"></label><p>Gunakan **teks** untuk huruf tebal.</p>@endif
 @endif
 @if($t->unit==='lab' && !$printing && $viewer->can('laboratory.view'))
 <div class="lab-tools no-print">
@@ -52,6 +52,8 @@ if (!$editable && $t->unit==='perawat') {
 @if($f[1]==='textarea')<textarea id="field-{{$t->id}}-{{$k}}" name="d[{{$k}}]" rows="3">{{$val}}</textarea>
 @elseif($f[1]==='choice')
 <x-options name="d[{{$k}}]" :options="['Tidak'=>'Tidak','Ya'=>'Ya']" :current="$val"/>
+@elseif($f[1]==='select')
+<select id="field-{{$t->id}}-{{$k}}" name="d[{{$k}}]"><option value="">Pilih hasil</option>@foreach($f[3] as $option)<option value="{{$option}}" @selected($val===$option)>{{$option}}</option>@endforeach</select>
 @elseif(in_array($f[1],['rad','doctor']))
 <select id="field-{{$t->id}}-{{$k}}" name="d[{{$k}}]"><option value="">Pilih</option>@foreach($f[1]==='choice'?['Tidak','Ya']:$cat->where('kind',$f[1])->pluck('name') as $opt)<option @selected($val===$opt)>{{$opt}}</option>@endforeach</select>
 @else<input type="{{$f[1]}}" id="field-{{$t->id}}-{{$k}}" name="d[{{$k}}]" value="{{$val}}" @if($f[1]==='number') step="any" @endif>

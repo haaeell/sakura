@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use App\Http\Controllers\Clinic;
+use App\Support\SamplePlan;
+use App\Support\ResultOptions;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -75,7 +77,7 @@ class DemoSeeder extends Seeder
                     foreach ($ids as $id) {
                         $test = $catalog[$id];
                         $order['tests'][$id] = ['name' => $test->name] + $test->data;
-                        $units[] = $test->data['mode'] === 'foto' ? 'radiologi' : 'lab';
+                        $units[] = SamplePlan::department(['name' => $test->name] + $test->data);
                         if (! $mcu) {
                             $order['price'] += $test->data['price'];
                         }
@@ -88,6 +90,7 @@ class DemoSeeder extends Seeder
                     }
                     $visit = DB::table('visits')->insertGetId(['patient_id' => $people[$number++ % count($people)], 'type' => $mcu ? 'MCU' : 'Umum',
                         'order_data' => json_encode($order), 'created_at' => $at, 'updated_at' => $at]);
+                    SamplePlan::createForVisit($visit, $order);
                     DB::table('events')->insert(['user_id' => $users['admin'], 'action' => "Pendaftaran #$visit (Demo)", 'created_at' => $at]);
                     foreach (array_values(array_unique($units)) as $offset => $unit) {
                         $status = match (true) {
@@ -139,10 +142,12 @@ class DemoSeeder extends Seeder
         }
         foreach ($clinic->fields('lab', $order) as $fields) {
             foreach ($fields as $key => $field) {
+                $test = $order['tests'][substr($key, 1)];
+                $options = ResultOptions::forTest($test);
                 $values[$key] = match ($order['tests'][substr($key, 1)]['name']) {
                     'Hemoglobin' => 13.8,'Hematokrit' => 42,'Trombosit' => 270,'Leukosit' => 7.1,'Eritrosit' => 4.7,
                     'Golongan Darah + Rhesus' => 'O+',
-                    default => $field[1] === 'number' ? 1 : 'Negatif',
+                    default => $field[1] === 'number' ? 1 : ($options ? end($options) : 'Negatif'),
                 };
             }
         }

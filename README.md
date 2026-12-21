@@ -46,7 +46,9 @@ Untuk pasien umum, cari pasien lama lalu pilih parameter satuan. Pekerjaan lab d
 
 ## Batas demo
 
-Satu foto dan satu laporan radiologi per kunjungan. Farmasi hanya mendukung satu entri pelayanan. EKG dan audiometri menggunakan catatan bebas. Tidak ada pengesahan medis, integrasi alat, barcode, kasir, stok, pelaporan nilai kritis atau interpretasi otomatis. Nilai rujukan belum disahkan. Cetak melalui browser merupakan rekap kerja.
+Satu foto dan satu laporan radiologi per kunjungan untuk pemeriksaan bertipe foto. Farmasi hanya mendukung satu entri pelayanan. EKG dan audiometri menggunakan catatan bebas. Barcode lab memakai Sample ID per jenis sampel/wadah dan membuka data sampel saat dipindai; belum ada pelacakan tahap pengambilan atau integrasi alat. Tidak ada pengesahan medis, kasir, stok, pelaporan nilai kritis atau interpretasi otomatis. Nilai rujukan belum disahkan. Cetak melalui browser merupakan rekap kerja.
+
+Pada master pemeriksaan, atur divisi (Laboratorium atau Radiologi), jenis sampel/wadah untuk pemeriksaan lab, dan pilihan hasil teks bila diperlukan. Paket mengikuti pemeriksaan di dalamnya. Pendaftaran membuat satu Sample ID untuk setiap jenis sampel/wadah yang diperlukan. Jika perlu tabung tambahan sejenis, buat dari halaman data sampel agar mendapat Sample ID berbeda; cetak ulang label untuk wadah yang sama tetap menggunakan ID lama. Label lama yang memuat nomor pendaftaran perlu dicetak ulang setelah pembaruan ini.
 
 Jangan publikasikan demo ke internet atau gunakan untuk pasien nyata. Sebelum produksi, validasi formulir dan nilai rujukan bersama klinik, pisahkan kredensial setiap petugas, tinjau akses hasil sensitif termasuk admin, audit akses baca dan revisi, siapkan penyimpanan aman, cadangan, retensi serta uji pemulihan. Batas unggahan efektif mengikuti pengaturan PHP dan server. Atur upload_max_filesize minimal 8M dan post_max_size di atas 8M untuk menggunakan batas aplikasi sepenuhnya.
 

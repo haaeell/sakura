@@ -8,9 +8,6 @@
 .label-hero-main h2{margin:0;font-size:22px;color:var(--heading)}
 .label-hero-main small{display:block;margin-top:6px;color:var(--secondary);font-size:13px;line-height:1.6;max-width:620px}
 .label-actions{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
-.copies-field{display:flex;flex-direction:column;gap:7px;margin:0}
-.copies-field span{font-size:12px;font-weight:700;color:var(--secondary)}
-.copies-field input{width:96px;min-height:44px}
 .label-preview{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 14px;color:var(--secondary);font-size:12px;font-weight:600}
 .label-preview-title{display:inline-flex;align-items:center;gap:8px;color:var(--body)}
 .label-preview-title .lucide{width:16px;height:16px}
@@ -32,6 +29,8 @@
 .label-meta dd{margin:0;color:var(--heading);font-weight:700;overflow-wrap:anywhere}
 .label-tests{margin:10px 0 0;padding-top:9px;border-top:1px dashed var(--border);font-size:9px;line-height:1.5;color:var(--secondary)}
 .label-tests span{font-weight:700;color:var(--body)}
+.sample-detail-link{display:inline-block;margin-top:10px;font-size:11px;font-weight:700;color:var(--primary)}
+.sample-card{max-width:800px}.sample-card .label-meta{margin:0 0 24px}.sample-card .label-meta div{grid-template-columns:130px 1fr;font-size:14px}.sample-card h2{font-size:17px}.sample-card ul{margin:10px 0 26px;padding-left:22px;line-height:1.8}
 .label-note-card{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:14px 16px;background:color-mix(in srgb,var(--soft) 35%,var(--surface));border:1px solid var(--border);border-radius:14px;color:var(--secondary);font-size:13px;line-height:1.6}
 .label-note-card .lucide,.scan-hint .lucide{width:18px;height:18px;color:var(--primary);flex-shrink:0;margin-top:1px}
 .label-note-card p{margin:0}
@@ -75,7 +74,7 @@
 @media (max-width:560px){
  .label-hero-main{flex-direction:column}
  .label-actions{width:100%}
- .label-actions .copies-field,.label-actions .copies-field input,.label-actions .soft,.label-actions .btn{width:100%}
+ .label-actions .btn{width:100%}
  .tube-label{width:100%}
 }
 @media print{

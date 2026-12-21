@@ -58,7 +58,7 @@ class ClinicTest extends TestCase
             foreach ((new Clinic)->fields($t->unit, json_decode(DB::table('visits')->value('order_data'), true)) as $fields) {
                 foreach ($fields as $k => $f) {
                     $data[$k] = match ($f[1]) {
-                        'choice' => 'Tidak','number' => '10','datetime-local' => '2026-01-01T12:30','doctor','rad' => DB::table('catalog')->where('kind', $f[1])->value('name'),default => 'Hasil uji'
+                        'choice' => 'Tidak','number' => '10','select' => $f[3][0], 'datetime-local' => '2026-01-01T12:30','doctor','rad' => DB::table('catalog')->where('kind', $f[1])->value('name'),default => 'Hasil uji'
                     };
                 }
             }

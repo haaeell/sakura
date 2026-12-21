@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Support\Access;
 use App\Support\Audit;
 use App\Support\LabReference;
+use App\Support\ResultOptions;
+use App\Support\SamplePlan;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -192,7 +194,13 @@ class Clinic extends Controller
             $data = $r->validate(['price' => 'required|integer|min:0|max:999999999']);
         }
         if ($kind === 'test') {
-            $data += $r->validate(['category' => 'required|string|max:100', 'mode' => 'required|in:teks,angka,foto', 'unit' => 'nullable|string|max:50', 'ref' => 'nullable|array|list|max:4', 'ref.*' => 'nullable|string|max:80']);
+            $data += $r->validate(['category' => 'required|string|max:100', 'mode' => 'required|in:teks,angka,foto', 'department' => 'nullable|in:lab,radiologi', 'specimen' => 'nullable|string|max:80', 'result_options' => 'nullable|string|max:1000', 'unit' => 'nullable|string|max:50', 'ref' => 'nullable|array|list|max:4', 'ref.*' => 'nullable|string|max:80']);
+            $data['department'] = ($data['department'] ?? null) ?: SamplePlan::department(['category' => $data['category'], 'mode' => $data['mode']]);
+            if ($data['mode'] === 'foto' && $data['department'] !== 'radiologi') {
+                throw ValidationException::withMessages(['department' => 'Hasil foto hanya untuk radiologi.']);
+            }
+            $data['specimen'] = $data['department'] === 'lab' ? (($data['specimen'] ?? null) ?: SamplePlan::specimen(['name' => $name, 'category' => $data['category']])) : null;
+            $data['result_options'] = $data['mode'] === 'teks' ? array_values(array_unique(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $data['result_options'] ?? ''))))) : [];
             if ($data['mode'] === 'angka') {
                 $data['ref'] = array_map(fn ($v) => filled($v) ? str_replace(',', '.', $v) : null, $data['ref'] ?? []);
             }
@@ -211,7 +219,8 @@ class Clinic extends Controller
                     $previous = json_decode($old->data, true);
                     $fields = ['mode', 'category', 'unit', 'ref'];
                     if (collect($fields)->every(fn ($key) => ($previous[$key] ?? null) === ($data[$key] ?? null))) {
-                        $data = ['price' => $data['price']] + $previous;
+                        $data = array_replace($previous, $data);
+                        $data['verified'] = $previous['verified'] ?? false;
                     }
                 }
             }
@@ -323,7 +332,7 @@ class Clinic extends Controller
             $test = $cat->get($id);
             abort_unless($test && $test->kind === 'test', 422);
             $order['tests'][$id] = ['name' => $test->name] + array_diff_key($test->data, ['reference_source' => true]);
-            $units[] = $test->data['mode'] === 'foto' ? 'radiologi' : 'lab';
+            $units[] = SamplePlan::department(['name' => $test->name] + $test->data);
             if ($type === 'Umum') {
                 $order['price'] += $test->data['price'];
             }
@@ -345,6 +354,7 @@ class Clinic extends Controller
             foreach (array_unique($units) as $unit) {
                 DB::table('tasks')->insert(['visit_id' => $id, 'unit' => $unit, 'created_at' => now(), 'updated_at' => now()]);
             }
+            SamplePlan::createForVisit($id, $order);
             Audit::record('registrations', 'Pendaftaran pasien', $id);
 
             return $id;
@@ -360,15 +370,29 @@ class Clinic extends Controller
         if ($unit === 'lab') {
             $fields = [];
             foreach ($order['tests'] as $k => $test) {
-                if ($test['mode'] !== 'foto') {
-                    $fields[$test['category']]['p'.$k] = [$test['name'].' '.$test['unit'], $test['mode'] === 'angka' ? 'number' : 'text', true];
+                if (SamplePlan::department($test) === 'lab') {
+                    $options = ResultOptions::forTest($test);
+                    $fields[$test['category']]['p'.$k] = [$test['name'].' '.($test['unit'] ?? ''), $test['mode'] === 'angka' ? 'number' : ($options ? 'select' : 'text'), true, $options];
                 }
             }
 
             return $fields;
         }
         if ($unit === 'radiologi') {
-            return ['Rontgen' => ['rad' => ['Radiologis', 'rad', true], 'note' => ['Catatan hasil', 'textarea', true]]];
+            $tests = collect($order['tests'] ?? [])->filter(fn ($test) => SamplePlan::department($test) === 'radiologi');
+            $fields = [];
+            if ($tests->contains(fn ($test) => $test['mode'] === 'foto')) {
+                $fields['Radiologi'] = ['rad' => ['Radiologis', 'rad', true], 'note' => ['Catatan hasil', 'textarea', true]];
+            }
+            foreach ($tests as $id => $test) {
+                if ($test['mode'] === 'foto') {
+                    continue;
+                }
+                $options = ResultOptions::forTest($test);
+                $fields[$test['category']]['p'.$id] = [$test['name'].' '.($test['unit'] ?? ''), $test['mode'] === 'angka' ? 'number' : ($options ? 'select' : 'text'), true, $options];
+            }
+
+            return $fields;
         }
         if ($unit === 'farmasi') {
             return ['Pelayanan obat' => ['drug' => ['Nama obat', 'text', true], 'qty' => ['Jumlah', 'number', true], 'usage' => ['Aturan pakai', 'textarea', true], 'note' => ['Catatan', 'textarea']]];
@@ -449,13 +473,17 @@ class Clinic extends Controller
                 $labels["d.$key"] = $f[0];
                 $rules["d.$key"] = [($status === 'Selesai' && ($f[2] ?? false)) ? 'required' : 'nullable', match ($f[1]) {
                     'number' => 'numeric','datetime-local' => 'date_format:Y-m-d\\TH:i','choice' => 'in:Ya,Tidak',
+                    'select' => Rule::in($f[3]),
                     'doctor','rad' => Rule::exists('catalog', 'name')->where('kind', $f[1]),
                     default => 'string'
                 }, $f[1] === 'number' ? ($t->unit === 'lab' ? 'numeric' : 'gt:0') : 'max:5000'];
             }
         }
         if ($t->unit === 'radiologi') {
-            $rules['photo'] = [(! $t->photo && $status === 'Selesai') ? 'required' : 'nullable', 'file', 'mimes:jpg,jpeg,png', 'max:8192'];
+            $hasPhotoExam = collect($order['tests'] ?? [])->contains(fn ($test) => SamplePlan::department($test) === 'radiologi' && $test['mode'] === 'foto');
+            $rules['photo'] = $hasPhotoExam
+                ? [(! $t->photo && $status === 'Selesai') ? 'required' : 'nullable', 'file', 'mimes:jpg,jpeg,png', 'max:8192']
+                : ['prohibited'];
         }
         $values = $r->validate($rules, ['required' => ':attribute wajib diisi.'], $labels);
         $data = $status === 'Revisi' ? json_decode($t->results, true) : ($values['d'] ?? []);
@@ -510,12 +538,54 @@ class Clinic extends Controller
         abort_unless($task, 404);
         $p = DB::table('patients')->find($v->patient_id);
         $order = json_decode($v->order_data, true);
-        $tests = collect($order['tests'] ?? [])->filter(fn ($t) => ($t['mode'] ?? '') !== 'foto')->pluck('name')->values();
-        $copies = max(1, min(24, (int) $r->input('copies', 1)));
-        $code = self::code($v);
+        $samples = DB::table('samples')->where('visit_id', $id)->orderBy('id')->get();
+        abort_if($samples->isEmpty(), 404);
+        if ($r->filled('sample')) {
+            $samples = $samples->where('id', $r->integer('sample'));
+            abort_if($samples->isEmpty(), 404);
+        }
         Audit::record('laboratory', 'Cetak barcode lab', $v->id);
 
-        return view('lab.barcode', compact('v', 'p', 'order', 'task', 'tests', 'copies', 'code'));
+        return view('lab.barcode', compact('v', 'p', 'order', 'task', 'samples'));
+    }
+
+    public function sample(Request $r, $id)
+    {
+        abort_unless($r->user()->can('laboratory.view'), 403);
+        $sample = DB::table('samples')->find($id);
+        abort_unless($sample, 404);
+        $v = DB::table('visits')->find($sample->visit_id);
+        $p = DB::table('patients')->find($v->patient_id);
+        $order = json_decode($v->order_data, true);
+        $tests = collect(json_decode($sample->tests, true))->map(fn ($testId) => $order['tests'][$testId]['name'] ?? null)->filter()->values();
+        $task = DB::table('tasks')->where(['visit_id' => $v->id, 'unit' => 'lab'])->firstOrFail();
+        Audit::record('laboratory', 'Lihat sampel', $sample->id);
+
+        return view('lab.sample', compact('sample', 'v', 'p', 'tests', 'task'));
+    }
+
+    public function addSampleContainer(Request $r, $id)
+    {
+        abort_unless($r->user()->can('laboratory.create'), 403);
+        $newId = DB::transaction(function () use ($id) {
+            $source = DB::table('samples')->where('id', $id)->lockForUpdate()->first();
+            abort_unless($source, 404);
+            DB::table('samples')->where(['visit_id' => $source->visit_id, 'specimen' => $source->specimen])->orderBy('id')->lockForUpdate()->first();
+            $sequence = DB::table('samples')->where(['visit_id' => $source->visit_id, 'specimen' => $source->specimen])->max('sequence') + 1;
+            $newId = DB::table('samples')->insertGetId([
+                'visit_id' => $source->visit_id,
+                'specimen' => $source->specimen,
+                'sequence' => $sequence,
+                'tests' => $source->tests,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            Audit::record('laboratory', 'Tambah wadah sampel', $newId);
+
+            return $newId;
+        });
+
+        return redirect('/sampel/'.$newId)->with('ok', 'Wadah baru dibuat dengan Sample ID berbeda.');
     }
 
     public function scanLab(Request $r)
@@ -529,19 +599,13 @@ class Clinic extends Controller
     {
         abort_unless($r->user()->can('laboratory.view'), 403);
         $code = strtoupper(trim($r->validate(['code' => 'required|string|max:40'])['code']));
-        $id = null;
-        if (preg_match('/^KSI\d{4}(\d+)$/', $code, $m)) {
-            $id = (int) $m[1];
-        } elseif (ctype_digit($code)) {
-            $id = (int) $code;
+        $id = preg_match('/^SMP(\d+)$/', $code, $match) ? (int) $match[1] : null;
+        $sample = $id ? DB::table('samples')->find($id) : null;
+        if (! $sample || $code !== SamplePlan::code($sample->id)) {
+            return redirect('/scan-lab?code='.urlencode($code))->withErrors(['code' => 'Sample ID tidak ditemukan. Periksa kode pada label sampel.']);
         }
-        $v = $id ? DB::table('visits')->find($id) : null;
-        $task = $v ? DB::table('tasks')->where(['visit_id' => $v->id, 'unit' => 'lab'])->first() : null;
-        if (! $v || ! $task) {
-            return redirect('/scan-lab?code='.urlencode($code))->withErrors(['code' => 'Barcode tidak ditemukan atau kunjungan ini tidak memiliki tugas laboratorium.']);
-        }
-        Audit::record('laboratory', 'Scan barcode lab', $v->id);
+        Audit::record('laboratory', 'Scan barcode lab', $sample->id);
 
-        return redirect('/kunjungan/'.$v->id.'#task'.$task->id)->with('ok', 'Kunjungan laboratorium ditemukan.');
+        return redirect('/sampel/'.$sample->id)->with('ok', 'Data sampel ditemukan.');
     }
 }

@@ -24,6 +24,9 @@ $kinds=array_filter($kinds,fn($key)=>auth()->user()->can(\App\Support\Access::MA
 @if($kind==='test')
 <label>Kategori<input required name="category" value="{{old('category',$d['category']??'')}}" list="categories"></label><datalist id="categories">@foreach($rows->pluck('data.category')->unique() as $c)<option value="{{$c}}">@endforeach</datalist>
 <label>Tipe hasil<select name="mode">@foreach(['teks'=>'Teks','angka'=>'Angka','foto'=>'Foto radiologi'] as $k=>$s)<option value="{{$k}}" @selected(old('mode',$d['mode']??'')===$k)>{{$s}}</option>@endforeach</select></label>
+<label>Divisi pemeriksaan<select name="department">@foreach(['lab'=>'Laboratorium','radiologi'=>'Radiologi'] as $k=>$s)<option value="{{$k}}" @selected(old('department',$d['department']??\App\Support\SamplePlan::department(['category'=>$d['category']??'', 'mode'=>$d['mode']??'teks']))===$k)>{{$s}}</option>@endforeach</select></label>
+<label>Jenis sampel / wadah <small>Hanya untuk Laboratorium; pemeriksaan dengan wadah sama berbagi satu label.</small><input name="specimen" list="specimens" value="{{old('specimen',$d['specimen']??\App\Support\SamplePlan::specimen(['name'=>$edit?->name,'category'=>$d['category']??'']))}}"><datalist id="specimens">@foreach(\App\Support\SamplePlan::SPECIMENS as $s)<option value="{{$s}}">@endforeach</datalist></label>
+<label>Pilihan hasil teks <small>Satu pilihan per baris. Kosongkan untuk isian bebas.</small><textarea name="result_options" rows="3">{{old('result_options',implode("\n",\App\Support\ResultOptions::forTest(['name'=>$edit?->name]+$d)))}}</textarea></label>
 <label>Satuan<input name="unit" value="{{old('unit',$d['unit']??'')}}"></label>
 @include('reference-editor')
 @endif</div>
